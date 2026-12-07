@@ -1,0 +1,160 @@
+<aside class="glass-sidebar" id="sidebar">
+    <!-- Mobile Close Button -->
+    <button class="sidebar-close-btn d-lg-none" id="sidebar-close" aria-label="Close sidebar">
+        <i class="fas fa-times"></i>
+    </button>
+
+    <div class="sidebar-logo-modern">
+        <i class="fas fa-graduation-cap"></i>
+        <span style="font-size: 0.9rem; letter-spacing: 0px;">Abdigudina Admin</span>
+    </div>
+
+    <div class="sidebar-user-section mb-4 text-center">
+        <a href="/admin/profile" class="text-decoration-none d-block group" title="View & Edit Admin Profile">
+            <div class="sidebar-user-avatar mb-2 mx-auto transition-transform"
+                style="width: 70px; height: 70px; font-size: 1.8rem; background: rgba(255,255,255,0.05); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid var(--primary-color); overflow: hidden;">
+                <% if (user && user.profile_picture) { %>
+                    <img src="<%= user.profile_picture %>" alt="Profile" style="width: 100%; height: 100%; object-fit: cover;">
+                <% } else { %>
+                    <%= (user && user.first_name ? user.first_name.charAt(0).toUpperCase() : 'A' ) %>
+                <% } %>
+            </div>
+            <div class="fw-bold text-light">
+                <%= user && user.first_name ? user.first_name : 'Admin' %>
+                    <%= user && user.last_name ? user.last_name : '' %>
+            </div>
+            <span class="badge bg-primary bg-opacity-25 text-primary rounded-pill px-2 py-0 small mt-1" style="font-size: 0.65rem;">View Profile</span>
+        </a>
+    </div>
+
+    <nav class="sidebar-nav">
+        <ul class="sidebar-nav-list">
+            <li class="sidebar-nav-item">
+                <a href="/admin/dashboard" class="sidebar-nav-link <%= title === 'Admin Dashboard' ? 'active' : '' %>">
+                    <i class="fas fa-th-large"></i>
+                    <span data-key="nav_dashboard">Dashboard</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="/admin/users" class="sidebar-nav-link <%= title === 'User Management' ? 'active' : '' %>">
+                    <i class="fas fa-users-cog"></i>
+                    <span data-key="nav_users">Users</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="/admin/students" class="sidebar-nav-link <%= title === 'Manage Students' ? 'active' : '' %>">
+                    <i class="fas fa-user-graduate"></i>
+                    <span data-key="nav_students">Students</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="/admin/teachers" class="sidebar-nav-link <%= title === 'Manage Teachers' ? 'active' : '' %>">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    <span data-key="nav_teachers">Teachers</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="/admin/parents" class="sidebar-nav-link <%= title === 'Manage Parents' ? 'active' : '' %>">
+                    <i class="fas fa-user-friends"></i>
+                    <span data-key="nav_parents">Parents</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="/admin/pending-registrations" class="sidebar-nav-link <%= title === 'Pending Registrations' ? 'active' : '' %>">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Pending Registrations</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="/admin/classes" class="sidebar-nav-link <%= title === 'Manage Classes' ? 'active' : '' %>">
+                    <i class="fas fa-school"></i>
+                    <span data-key="nav_classes">Classes</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="/admin/activities" class="sidebar-nav-link <%= title === 'Teacher Activity Logs' ? 'active' : '' %>">
+                    <i class="fas fa-history"></i>
+                    <span data-key="nav_activities">Activity Monitor</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="/admin/attendance"
+                    class="sidebar-nav-link <%= title === 'Attendance Management' ? 'active' : '' %>">
+                    <i class="fas fa-calendar-check"></i>
+                    <span data-key="nav_attendance">Attendance</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="/admin/courses" class="sidebar-nav-link <%= title === 'Manage Courses' ? 'active' : '' %>">
+                    <i class="fas fa-book"></i>
+                    <span data-key="nav_courses">Courses</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="/admin/grading-structures" class="sidebar-nav-link <%= title === 'Grading Structure Approvals' || title === 'Grading Approval' ? 'active' : '' %>">
+                    <i class="fas fa-layer-group"></i>
+                    <span>Grading Structures</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="/admin/grades" class="sidebar-nav-link <%= title === 'Academic Records' || title === 'Approval Workflow' ? 'active' : '' %>">
+                    <i class="fas fa-chart-line"></i>
+                    <span data-key="nav_grades">Grades & Approvals</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="/admin/rankings" class="sidebar-nav-link <%= title === 'Student Rankings' ? 'active' : '' %>">
+                    <i class="fas fa-medal"></i>
+                    <span data-key="nav_rankings">Rankings</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="/admin/transcripts"
+                    class="sidebar-nav-link <%= title === 'Transcript Management' ? 'active' : '' %>">
+                    <i class="fas fa-file-invoice"></i>
+                    <span data-key="nav_transcripts">Transcripts</span>
+                </a>
+            </li>
+
+            <li class="sidebar-nav-item">
+                <a href="/admin/promotions"
+                    class="sidebar-nav-link <%= title === 'Student Promotions' ? 'active' : '' %>">
+                    <i class="fas fa-level-up-alt"></i>
+                    <span data-key="nav_promotions">Promotions</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="/admin/announcements"
+                    class="sidebar-nav-link <%= title === 'Manage Announcements' ? 'active' : '' %>">
+                    <i class="fas fa-bullhorn"></i>
+                    <span data-key="nav_announcements">Announcements</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="/admin/messages" class="sidebar-nav-link <%= title === 'Contact Messages' ? 'active' : '' %>">
+                    <i class="fas fa-envelope"></i>
+                    <span data-key="nav_messages">Messages</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="/admin/settings" class="sidebar-nav-link <%= title === 'System Settings' ? 'active' : '' %>">
+                    <i class="fas fa-cog"></i>
+                    <span data-key="nav_settings">Settings</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="/admin/profile" class="sidebar-nav-link <%= title === 'Admin Profile' ? 'active' : '' %>">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Profile</span>
+                </a>
+            </li>
+
+            <li class="sidebar-nav-item mt-4 pt-4 border-top border-secondary border-opacity-25">
+                <a href="/auth/logout" class="sidebar-nav-link text-danger">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span data-key="nav_logout">Logout</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</aside>

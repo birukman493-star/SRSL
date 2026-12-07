@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - Abdigudina EMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+     <!-- Bootstrap CSS -->
+    <link href="/css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="/css/all.min.css" />
+
+    <!-- Google Fonts -->
+    <link href="/css/inter-font.css" rel="stylesheet" />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/brocode-style.css" />
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            color: var(--light-text);
+            padding-top: 100px;
+            padding-bottom: 40px;
+            position: relative;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background:
+                radial-gradient(ellipse at 82% 18%, rgba(191, 219, 254, 0.62), transparent 30rem),
+                radial-gradient(ellipse at 12% 88%, rgba(219, 234, 254, 0.72), transparent 34rem),
+                linear-gradient(125deg, var(--bg-main) 0%, var(--bg-soft) 100%);
+            z-index: 1;
+        }
+
+        body::before {
+            content: none;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: radial-gradient(rgba(59, 130, 246, 0.16) 0.7px, transparent 0.9px);
+            background-size: 28px 28px;
+            background-position: right 3rem center;
+            opacity: 0.5;
+            -webkit-mask-image: linear-gradient(90deg, transparent 25%, #000 100%);
+            mask-image: linear-gradient(90deg, transparent 25%, #000 100%);
+            pointer-events: none;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 550px;
+            padding: clamp(24px, 5vw, 40px) clamp(20px, 4vw, 30px);
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 28px;
+            box-shadow: var(--shadow-xl);
+            margin: auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header i {
+            display: grid;
+            width: 68px;
+            height: 68px;
+            place-items: center;
+            margin: 0 auto 18px;
+            border-radius: 22px;
+            background: linear-gradient(145deg, rgba(37, 120, 237, 0.12), rgba(101, 87, 220, 0.12));
+            color: var(--primary-color);
+            font-size: 28px;
+        }
+
+        .header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 8px;
+            color: var(--light-text);
+        }
+
+        .header p {
+            font-size: 15px;
+            color: var(--gray-text);
+            margin-bottom: 20px;
+        }
+
+        .error-alert,
+        .success-alert {
+            padding: 14px 20px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .error-alert {
+            background-color: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--danger-color, #ef4444);
+        }
+
+        .success-alert {
+            background-color: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: var(--success-color, #22c55e);
+        }
+
+        /* --- Role Selection Minimal Style --- */
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        @media (min-width: 480px) {
+            .role-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .role-card {
+            background: var(--bg-soft);
+            border: 1px solid var(--dark-tertiary);
+            border-radius: 12px;
+            padding: 14px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .role-card i {
+            font-size: 20px;
+            color: var(--gray-text);
+            margin-bottom: 8px;
+            transition: color 0.2s;
+        }
+
+        .role-card h5 {
+            font-size: 13px;
+            margin-bottom: 0;
+            color: var(--light-text);
+            font-weight: 500;
+        }
+
+        .role-card small {
+            display: none;
+            /* Hide for extreme minimal look */
+        }
+
+        .role-card:hover {
+            border-color: var(--primary-color);
+        }
+
+        .role-card.active {
+            border-color: var(--primary-color);
+            background: rgba(37, 99, 235, 0.05);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+        }
+
+        .role-card.active i {
+            color: var(--primary-color);
+        }
+
+        /* --- Input Fields mapping exactly to Login --- */
+        .input-group {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .input-group i.icon-left {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-text);
+            font-size: 16px;
+            pointer-events: none;
+            transition: color 0.3s;
+            z-index: 5;
+        }
+
+        .input-control {
+            width: 100%;
+            padding: 16px 16px 16px 44px;
+            border: 1px solid var(--dark-tertiary);
+            border-radius: 12px;
+            font-size: 15px;
+            color: var(--dark-text);
+            background-color: var(--bg-soft);
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        /* Adjust padding for select to allow arrow drop down natively */
+        select.input-control {
+            appearance: none;
+            padding-right: 36px;
+            cursor: pointer;
+        }
+
+        .input-control::placeholder {
+            color: var(--gray-text);
+        }
+
+        .input-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+            background-color: #ffffff;
+        }
+
+        .input-group:focus-within i.icon-left {
+            color: var(--primary-color);
+        }
+
+        /* Input Grid for parallel layouts */
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 500px) {
+            .input-row {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .row-gap {
+            margin-bottom: 16px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--gradient-1);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.35);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0) scale(0.97);
+            box-shadow: 0 2px 5px rgba(37, 99, 235, 0.2);
+        }
+
+        .divider {
+            height: 1px;
+            background-color: rgba(0, 0, 0, 0.1);
+            margin-bottom: 24px;
+        }
+
+        .login-text {
+            text-align: center;
+            font-size: 14px;
+            color: var(--gray-text);
+        }
+
+        .login-text a {
+            color: var(--light-text);
+            font-weight: 700;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .login-text a:hover {
+            color: var(--primary-color);
+            text-decoration: underline;
+        }
+
+        /* Tucked requirements to look less overwhelming */
+        .requirements {
+            font-size: 12px;
+            color: var(--gray-text);
+            margin-bottom: 16px;
+            padding-left: 10px;
+        }
+
+        .requirement {
+            margin-bottom: 4px;
+        }
+
+        .requirement i {
+            display: inline-block;
+            margin-right: 6px;
+            font-size: 6px;
+            vertical-align: middle;
+        }
+
+        .form-check-label {
+            font-size: 14px;
+            color: var(--gray-text);
+        }
+
+        /* Hide heavy/ugly progress bars entirely to match the elegant minimal state */
+        .progress-bar-custom,
+        .step-indicators {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-transparent public-modern-nav">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-graduation-cap"></i>
+                Abdigudina EMS
+            </a>
+            <button class="navbar-toggler" type="button" aria-label="Toggle navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="/">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/about">About</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/contact">Contact</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/gallery">Gallery</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/auth/login">Login</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link active" href="/auth/register">Register</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#" id="themeToggle" title="Toggle Theme" aria-label="Toggle dark mode"><i class="fas fa-sun"></i></a>
+            </li>
+            <li class="nav-item dropdown language-selector">
+              <a class="nav-link dropdown-toggle" href="#" id="languageDropdown" role="button"
+                data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="fas fa-globe"></i> <span id="currentLangLabel">EN</span>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end glass-dropdown" aria-labelledby="languageDropdown">
+                <li><a class="dropdown-item lang-switch" href="#" data-lang="en">English</a></li>
+                <li><a class="dropdown-item lang-switch" href="#" data-lang="am">Amharic (አማርኛ)</a></li>
+                <li><a class="dropdown-item lang-switch" href="#" data-lang="om">Afan Oromo</a></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        </div>
+    </nav>
+
+    <div class="login-wrapper">
+        <div class="header">
+            <i class="fas fa-user-plus"></i>
+            <h1>Create Account</h1>
+            <p>Select your role below to begin.</p>
+        </div>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div class="error-alert" id="serverErrorAlert">
+                <i class="fas fa-exclamation-circle"></i>
+                <span>
+                    <%= error %>
+                </span>
+            </div>
+        <% } %>
+
+        <% if (typeof success !== 'undefined' && success) { %>
+            <div class="success-alert" id="serverSuccessAlert">
+                <i class="fas fa-check-circle"></i>
+                <span>
+                    <%= success %>
+                </span>
+            </div>
+        <% } %>
+
+        <div class="error-alert" id="errorAlert" style="display: none;">
+            <i class="fas fa-exclamation-circle"></i>
+            <span id="errorMessage"></span>
+        </div>
+
+        <form id="registerForm" action="/auth/register" method="POST" enctype="multipart/form-data">
+            <!-- Replacing old Role Buttons with new Grid Style Map (Only Student & Parent allowed) -->
+            <div class="role-grid" style="grid-template-columns: repeat(2, 1fr);">
+                <div class="role-card" data-role="student" id="roleBtnStudent">
+                    <i class="fas fa-user-graduate"></i>
+                    <h5>Student</h5>
+                </div>
+                <div class="role-card" data-role="parent" id="roleBtnParent">
+                    <i class="fas fa-user-friends"></i>
+                    <h5>Parent</h5>
+                </div>
+            </div>
+
+            <input type="hidden" id="userType" name="userType" required>
+
+            <!-- Role Specific Fields: Student -->
+            <div id="studentFields" style="display: none;">
+                <div class="input-row row-gap">
+                    <div class="input-group">
+                        <select id="grade" name="grade" class="input-control">
+                            <option value="">Select Grade Level *</option>
+                            <% for(let i=1; i<=8; i++) { %>
+                                <option value="<%= i %>">Grade <%= i %></option>
+                            <% } %>
+                        </select>
+                        <i class="fas fa-level-up-alt icon-left"></i>
+                    </div>
+                    <div class="input-group">
+                        <select id="section" name="section" class="input-control">
+                            <option value="">Select Section *</option>
+                            <option value="A">Section A</option>
+                            <option value="B">Section B</option>
+                            <option value="C">Section C</option>
+                            <option value="D">Section D</option>
+                        </select>
+                        <i class="fas fa-cubes icon-left"></i>
+                    </div>
+                </div>
+
+                <div class="input-row row-gap">
+                    <div class="input-group">
+                        <input type="text" id="parentGuardianName" name="parentGuardianName" class="input-control" placeholder="Parent/Guardian Full Name *">
+                        <i class="fas fa-user-shield icon-left"></i>
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="studentId" name="studentId" class="input-control" placeholder="Reference ID (Optional)">
+                        <i class="fas fa-id-card icon-left"></i>
+                    </div>
+                </div>
+
+                <div class="input-row row-gap">
+                    <div class="input-group">
+                        <input type="date" id="dateOfBirth" name="dateOfBirth" class="input-control" placeholder="Date of Birth *">
+                        <i class="fas fa-calendar-alt icon-left"></i>
+                    </div>
+                    <div class="input-group">
+                        <select id="gender" name="gender" class="input-control">
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                        <i class="fas fa-venus-mars icon-left"></i>
+                    </div>
+                </div>
+
+                <div class="input-group row-gap">
+                    <input type="text" id="address" name="address" class="input-control" placeholder="Permanent Home Address">
+                    <i class="fas fa-map-marker-alt icon-left"></i>
+                </div>
+
+                <!-- Admission Type & File Uploads -->
+                <div class="row-gap p-3 rounded-3 mb-3" style="background: rgba(0, 0, 0, 0.02); border: 1px dashed rgba(0, 0, 0, 0.1);">
+                    <label class="d-block text-secondary small fw-bold mb-2">Admission Type</label>
+                    <div class="d-flex gap-4 mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="admission_type" value="new" id="admNew" checked>
+                            <label class="form-check-label small fw-bold" for="admNew">New Entry</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="admission_type" value="transfer" id="admTransfer">
+                            <label class="form-check-label small fw-bold" for="admTransfer">Transfer Student</label>
+                        </div>
+                    </div>
+
+                    <div class="input-group mb-2">
+                        <label class="small text-secondary fw-bold mb-1 d-block w-100">Student Profile Photo (Optional)</label>
+                        <input type="file" id="studentPhoto" name="studentPhoto" class="input-control" accept="image/*" style="padding-top: 10px; padding-bottom: 10px;">
+                        <i class="fas fa-camera icon-left"></i>
+                    </div>
+
+                    <!-- Transfer specific inputs (Hidden by default) -->
+                    <div id="transferInputs" style="display: none;">
+                        <div class="input-row mb-3">
+                            <div class="input-group">
+                                <input type="text" id="previousSchool" name="previousSchool" class="input-control" placeholder="Previous School Name *">
+                                <i class="fas fa-university icon-left"></i>
+                            </div>
+                            <div class="input-group">
+                                <input type="date" id="transfer_date" name="transfer_date" class="input-control" placeholder="Transfer Date">
+                                <i class="fas fa-calendar-day icon-left"></i>
+                            </div>
+                        </div>
+                        <div class="input-group mb-3">
+                            <textarea id="transfer_reason" name="transfer_reason" class="input-control" placeholder="Reason for transfer..." rows="2" style="padding-left: 44px; padding-top: 12px; min-height: 60px; height: 60px;"></textarea>
+                            <i class="fas fa-comment-alt icon-left" style="top: 25px;"></i>
+                        </div>
+                        <div class="input-group mb-2">
+                            <label class="small text-secondary fw-bold mb-1 d-block w-100">Previous Transcripts / Report Cards * (Multiple allowed)</label>
+                            <input type="file" id="previousTranscript" name="previousTranscript" class="input-control" accept="image/*,application/pdf" multiple style="padding-top: 10px; padding-bottom: 10px;">
+                            <i class="fas fa-file-upload icon-left"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Role Specific Fields: Parent -->
+            <div id="parentFields" style="display: none;">
+                <div class="input-row row-gap">
+                    <div class="input-group">
+                        <input type="text" id="occupation" name="occupation" class="input-control" placeholder="Occupation">
+                        <i class="fas fa-briefcase icon-left"></i>
+                    </div>
+                    <div class="input-group">
+                        <select id="relationship" name="relationship" class="input-control">
+                            <option value="">Relationship *</option>
+                            <option value="father">Father</option>
+                            <option value="mother">Mother</option>
+                            <option value="guardian">Guardian</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <i class="fas fa-users icon-left"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Common Basic Info Fields -->
+            <div class="input-row row-gap">
+                <div class="input-group">
+                    <input type="text" id="firstName" name="firstName" class="input-control" placeholder="First Name *" required>
+                    <i class="fas fa-user icon-left"></i>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="lastName" name="lastName" class="input-control" placeholder="Last Name *" required>
+                    <i class="fas fa-user icon-left"></i>
+                </div>
+            </div>
+
+            <div class="input-row row-gap">
+                <div class="input-group">
+                    <input type="email" id="email" name="email" class="input-control" placeholder="Email Address *" required>
+                    <i class="fas fa-envelope icon-left"></i>
+                </div>
+                <div class="input-group">
+                    <input type="tel" id="phone" name="phone" class="input-control" placeholder="Phone Number">
+                    <i class="fas fa-phone icon-left"></i>
+                </div>
+            </div>
+
+            <div class="input-group row-gap">
+                <input type="text" id="username" name="username" class="input-control" placeholder="Portal Username *" required>
+                <i class="fas fa-at icon-left"></i>
+            </div>
+
+            <div class="input-row">
+                <div class="input-group">
+                    <input type="password" id="password" name="password" class="input-control" placeholder="Secure Password *" required>
+                    <i class="fas fa-lock icon-left"></i>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="confirmPassword" name="confirmPassword" class="input-control" placeholder="Confirm Password *" required>
+                    <i class="fas fa-lock icon-left"></i>
+                </div>
+            </div>
+
+            <div class="requirements">
+                <div class="requirement" id="lengthReq"><i class="fas fa-circle" style="font-size: 6px; vertical-align: middle; margin-right: 6px;"></i> Password must be at least 8 characters</div>
+            </div>
+
+            <div class="form-check mt-3 mb-4 ps-1 d-flex gap-2">
+                <input class="form-check-input flex-shrink-0" type="checkbox" id="terms" name="terms" value="on" required style="margin-top: 4px;">
+                <label class="form-check-label" for="terms">
+                    I agree to the <a href="/terms" class="text-decoration-none" style="color: var(--primary-color);">Terms and Conditions</a>
+                </label>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                <span id="btnText">Request Admission</span>
+                <i class="fas fa-arrow-right" id="btnIcon"></i>
+            </button>
+        </form>
+
+        <div class="divider"></div>
+
+        <div class="login-text">
+            Already have an account? <a href="/auth/login">Login here</a>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="/js/bootstrap.bundle.min.js"></script>
+
+    <script src="/js/translations.js"></script>
+    <!-- Custom JS -->
+    <script src="/js/brocode-script.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const roleBtns = document.querySelectorAll('.role-card');
+            const userTypeInput = document.getElementById('userType');
+            const parentFields = document.getElementById('parentFields');
+            const studentFields = document.getElementById('studentFields');
+
+            // Dynamic Admission Type Inputs Toggling
+            const admNew = document.getElementById('admNew');
+            const admTransfer = document.getElementById('admTransfer');
+            const transferInputs = document.getElementById('transferInputs');
+
+            function toggleAdmissionType() {
+                if (admTransfer && admTransfer.checked) {
+                    transferInputs.style.display = 'block';
+                    document.getElementById('previousSchool').required = true;
+                } else {
+                    transferInputs.style.display = 'none';
+                    document.getElementById('previousSchool').required = false;
+                }
+            }
+
+            if (admNew && admTransfer) {
+                admNew.addEventListener('change', toggleAdmissionType);
+                admTransfer.addEventListener('change', toggleAdmissionType);
+            }
+
+            // Role selector interactions
+            roleBtns.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const role = this.getAttribute('data-role');
+
+                    roleBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    userTypeInput.value = role;
+
+                    if (role === 'student') {
+                        if (studentFields) studentFields.style.display = 'block';
+                        if (parentFields) parentFields.style.display = 'none';
+
+                        // Set student fields required
+                        document.getElementById('grade').required = true;
+                        document.getElementById('section').required = true;
+                        document.getElementById('parentGuardianName').required = true;
+                        document.getElementById('dateOfBirth').required = true;
+                        toggleAdmissionType();
+
+                        // Disable parent fields required
+                        document.getElementById('relationship').required = false;
+                    } else if (role === 'parent') {
+                        if (studentFields) studentFields.style.display = 'none';
+                        if (parentFields) parentFields.style.display = 'block';
+
+                        // Disable student fields required
+                        document.getElementById('grade').required = false;
+                        document.getElementById('section').required = false;
+                        document.getElementById('parentGuardianName').required = false;
+                        document.getElementById('dateOfBirth').required = false;
+                        document.getElementById('previousSchool').required = false;
+
+                        // Set parent fields required
+                        document.getElementById('relationship').required = true;
+                    }
+                });
+            });
+
+            // Form Submit validations
+            const registerForm = document.getElementById('registerForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            const btnIcon = document.getElementById('btnIcon');
+            const errorAlert = document.getElementById('errorAlert');
+            const errorMessage = document.getElementById('errorMessage');
+
+            if (registerForm) {
+                registerForm.addEventListener('submit', function (e) {
+                    // Hide any active notifications first
+                    errorAlert.style.display = 'none';
+                    const serverError = document.getElementById('serverErrorAlert');
+                    const serverSuccess = document.getElementById('serverSuccessAlert');
+                    if (serverError) serverError.style.display = 'none';
+                    if (serverSuccess) serverSuccess.style.display = 'none';
+
+                    if (!userTypeInput.value) {
+                        errorAlert.style.display = 'flex';
+                        errorMessage.textContent = 'Please click Student or Parent role first.';
+                        e.preventDefault();
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        return;
+                    }
+
+                    // Client‑side Password verification
+                    const pw = document.getElementById('password').value;
+                    const cpw = document.getElementById('confirmPassword').value;
+
+                    if (pw.length < 8) {
+                        errorAlert.style.display = 'flex';
+                        errorMessage.textContent = 'Password must be at least 8 characters long.';
+                        e.preventDefault();
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        return;
+                    }
+
+                    if (pw !== cpw) {
+                        errorAlert.style.display = 'flex';
+                        errorMessage.textContent = 'Passwords do not match.';
+                        e.preventDefault();
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        return;
+                    }
+
+                    // High speed transition submit feedback
+                    btnText.textContent = 'Submitting...';
+                    btnIcon.className = 'fas fa-circle-notch fa-spin';
+                    submitBtn.style.pointerEvents = 'none';
+                    submitBtn.style.opacity = '0.9';
+                });
+            }
+
+            // Prefetching logic for navigation
+            document.querySelectorAll('a').forEach(link => {
+                link.addEventListener('mouseover', () => {
+                    const url = link.getAttribute('href');
+                    if (url && url.startsWith('/') && !url.includes('logout')) {
+                        const prefetchLink = document.createElement('link');
+                        prefetchLink.rel = 'prefetch';
+                        prefetchLink.href = url;
+                        document.head.appendChild(prefetchLink);
+                    }
+                }, { once: true });
+            });
+        });
+    </script>
+</body>
+
+</html>

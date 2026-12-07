@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Abdigudina Parent</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="/css/inter-font.css" rel="stylesheet">
+    <!-- Core Styling -->
+    <link rel="stylesheet" href="/css/brocode-style.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --dark-text: #0f172a;
+            --light-bg: #f8fafc;
+            --card-border: rgba(0, 0, 0, 0.05);
+            --gradient-primary: linear-gradient(135deg, #2563eb, #3b82f6);
+            --gradient-success: linear-gradient(135deg, #10b981, #34d399);
+            --gradient-warning: linear-gradient(135deg, #f59e0b, #fbbf24);
+            --gradient-card-header: linear-gradient(to bottom, #f8fafc, #ffffff);
+        }
+
+        .child-card {
+            background: white;
+            border-radius: 24px;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.02);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .child-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(37, 99, 235, 0.2);
+            box-shadow: 0 20px 40px rgba(37, 99, 235, 0.08);
+        }
+
+        .card-accent-bar {
+            height: 5px;
+            background: var(--gradient-primary);
+            width: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .child-header {
+            background: var(--gradient-card-header);
+            padding: 2.5rem 1.5rem 1.5rem;
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+            text-align: center;
+        }
+
+        .child-avatar-wrap {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 1.25rem;
+            background: white;
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.1);
+            border: 2px solid rgba(37, 99, 235, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .child-card:hover .child-avatar-wrap {
+            transform: scale(1.05);
+            box-shadow: 0 12px 25px rgba(37, 99, 235, 0.15);
+        }
+
+        .child-name {
+            color: var(--dark-text);
+            font-weight: 800;
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+            margin-top: 0;
+        }
+
+        .badge-grade {
+            background: rgba(37, 99, 235, 0.06);
+            color: var(--primary-color);
+            border-radius: 50px;
+            padding: 0.5rem 1rem;
+            font-weight: 700;
+            font-size: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            letter-spacing: 0.3px;
+        }
+
+        .child-body {
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .section-title {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .stat-box {
+            background: #f8fafc;
+            border: 1px solid rgba(0, 0, 0, 0.02);
+            border-radius: 16px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-box:hover {
+            background: #f1f5f9;
+        }
+
+        .stat-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--dark-text);
+            line-height: 1.2;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #64748b;
+        }
+
+        .attendance-summary-card {
+            background: #f8fafc;
+            border: 1px solid rgba(0, 0, 0, 0.02);
+            border-radius: 16px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .attendance-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #64748b;
+        }
+
+        .attendance-value {
+            font-size: 1.1rem;
+            font-weight: 800;
+        }
+
+        .mini-stat {
+            background: white;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            border-radius: 10px;
+            padding: 0.5rem;
+        }
+
+        .mini-val {
+            font-size: 0.95rem;
+            font-weight: 800;
+        }
+
+        .mini-lbl {
+            font-size: 0.55rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #94a3b8;
+        }
+
+        .btn-action-primary {
+            background: var(--gradient-primary);
+            border: none;
+            color: white;
+            font-weight: 700;
+            padding: 0.85rem 1.5rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-action-primary:hover {
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.25);
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        .btn-action-secondary {
+            background: white;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            color: var(--dark-text);
+            font-weight: 700;
+            padding: 0.85rem 1.5rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-action-secondary:hover {
+            background: #f8fafc;
+            border-color: rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+            color: var(--dark-text);
+        }
+
+        .transition-arrow {
+            transition: transform 0.2s ease;
+        }
+
+        .btn-action-primary:hover .transition-arrow,
+        .btn-action-secondary:hover .transition-arrow {
+            transform: translateX(4px);
+        }
+    </style>
+</head>
+<body class="dashboard-body" style="background: #f8fafc;">
+    <div class="dashboard-wrapper">
+        <%- include('partials/sidebar.html') %>
+
+        <main class="main-panel w-100 p-4">
+            <!-- Header -->
+            <div class="dashboard-header mb-4 shadow-sm" style="background: white; border-radius: 24px; border: 1px solid rgba(0,0,0,0.05); padding: 2.5rem;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="dashboard-title" style="font-size: 2.2rem; font-weight: 800; margin-bottom: 0.5rem; background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -0.5px;">
+                            My Children
+                        </h1>
+                        <p class="text-secondary m-0" style="font-weight: 500;">Comprehensive academic oversight for linked students</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <% if (children && children.length > 0) { %>
+                    <% children.forEach(child => { %>
+                        <div class="col-lg-4 col-md-6">
+                            <div class="child-card" data-student-id="<%= child.id %>">
+                                <div class="card-accent-bar"></div>
+                                <div class="child-header">
+                                    <div class="child-avatar-wrap">
+                                        <%= child.first_name[0] %><%= child.last_name[0] %>
+                                    </div>
+                                    <h2 class="child-name"><%= child.first_name %> <%= child.last_name %></h2>
+                                    <span class="badge-grade">
+                                        <i class="fas fa-graduation-cap me-1"></i> <%= child.student_id %> &bull; Grade <%= child.grade_level %>-<%= child.section %>
+                                    </span>
+                                </div>
+                                <div class="child-body">
+                                    <!-- Academic Overview -->
+                                    <div class="section-title">
+                                        <i class="fas fa-book-open me-2 text-primary"></i> Academic Overview
+                                    </div>
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-6">
+                                            <div class="stat-box h-100">
+                                                <div class="stat-value"><%= child.grade_count || 0 %></div>
+                                                <div class="stat-label">Graded Subjects</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="stat-box h-100">
+                                                <div class="stat-value text-primary"><%= child.average_grade ? Math.round(child.average_grade) + '%' : '0%' %></div>
+                                                <div class="stat-label">Avg. Achievement</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- Class Rank -->
+                                    <div class="mb-3">
+                                        <div class="d-flex align-items-center justify-content-between p-3 rounded-3" style="background: linear-gradient(135deg, #fff7ed, #fef3c7); border: 1px solid #fde68a;">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <i class="fas fa-trophy text-warning"></i>
+                                                <span class="fw-700 text-dark" style="font-size: 0.85rem;">Class Rank</span>
+                                            </div>
+                                            <% if (child.rank && child.rank !== 'N/A') { %>
+                                                <span class="fw-900 text-warning" style="font-size: 1rem;">
+                                                    #<%= child.rank %>
+                                                    <span class="fw-600 text-muted" style="font-size: 0.7rem;"> / <%= child.total_in_class %></span>
+                                                </span>
+                                            <% } else { %>
+                                                <span class="text-muted fw-bold" style="font-size: 0.8rem;">No grades yet</span>
+                                            <% } %>
+                                        </div>
+                                        <% if (child.rank && child.rank !== 'N/A' && child.total_in_class > 0) { %>
+                                            <div class="text-center mt-1" style="font-size: 0.65rem; color: #92400e;">
+                                                Rank <%= child.rank %> out of <%= child.total_in_class %> students
+                                            </div>
+                                        <% } %>
+                                    </div>
+                                    
+                                    <!-- Attendance Overview -->
+                                    <div class="section-title">
+                                        <i class="fas fa-calendar-check me-2 text-success"></i> Attendance Overview
+                                    </div>
+                                    <div class="attendance-summary-card">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="attendance-label">Attendance Rate</span>
+                                            <span class="attendance-value <%= parseFloat(child.attendance_rate) >= 90 ? 'text-success' : 'text-warning' %>">
+                                                <%= child.attendance_rate %>%
+                                            </span>
+                                        </div>
+                                        <div class="progress rounded-pill mb-3" style="height: 8px;">
+                                            <div class="progress-bar rounded-pill <%= parseFloat(child.attendance_rate) >= 90 ? 'bg-success' : 'bg-warning' %>" role="progressbar" style="width: <%= child.attendance_rate %>%"></div>
+                                        </div>
+                                        <div class="row g-1 text-center">
+                                            <div class="col-4">
+                                                <div class="mini-stat text-success">
+                                                    <div class="mini-val"><%= child.present %></div>
+                                                    <div class="mini-lbl">Present</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-4">
+                                                <div class="mini-stat text-danger">
+                                                    <div class="mini-val"><%= child.absent %></div>
+                                                    <div class="mini-lbl">Absent</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-4">
+                                                <div class="mini-stat text-warning">
+                                                    <div class="mini-val"><%= child.late %></div>
+                                                    <div class="mini-lbl">Late</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Action Buttons -->
+                                    <div class="action-buttons mt-auto">
+                                        <a href="/parent/grades/<%= child.id %>" class="btn-action-primary w-100 mb-2">
+                                            <span><i class="fas fa-chart-line me-2"></i>Academic Performance</span>
+                                            <i class="fas fa-chevron-right transition-arrow"></i>
+                                        </a>
+                                        <a href="/parent/attendance/<%= child.id %>" class="btn-action-secondary w-100 mb-2">
+                                            <span><i class="fas fa-calendar-check me-2 text-success"></i>Attendance History</span>
+                                            <i class="fas fa-chevron-right transition-arrow"></i>
+                                        </a>
+                                        <a href="/parent/schedule/<%= child.id %>" class="btn-action-secondary w-100">
+                                            <span><i class="fas fa-calendar-alt me-2 text-primary"></i>Class Timetable</span>
+                                            <i class="fas fa-chevron-right transition-arrow"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="col-12 text-center py-5">
+                        <div class="premium-card py-5">
+                            <div class="text-secondary opacity-10 mb-4"><i class="fas fa-child fa-6x"></i></div>
+                            <h3 class="fw-900" style="color: var(--dark-text);">No Children Associated</h3>
+                            <p class="text-secondary fw-medium px-5">Your account is not yet linked to any student profiles. Please contact school support for assistance.</p>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+        </main>
+    </div>
+    
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/translations.js"></script><script src="/socket.io/socket.io.js"></script>
+    <script src="/js/brocode-script.js"></script>
+    <script>
+        if (typeof io !== 'undefined') {
+            const socket = io();
+            const parentUserId = <%= user.id %>;
+            socket.emit('joinRoom', `parent_${parentUserId}`);
+            socket.on('studentAttendanceUpdated', () => setTimeout(() => window.location.reload(), 1200));
+            socket.on('attendanceUpdated', () => setTimeout(() => window.location.reload(), 1200));
+        }
+    </script>
+    <style>
+        .fw-900 { font-weight: 900; }
+        .fw-800 { font-weight: 800; }
+        .shadow-xs { box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+    </style>
+</body>
+</html>
+

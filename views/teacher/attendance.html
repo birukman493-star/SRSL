@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Attendance - Abdigudina Faculty</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="/css/inter-font.css" rel="stylesheet">
+    <!-- Core Styling -->
+    <link rel="stylesheet" href="/css/brocode-style.css">
+    
+    <style>
+        .status-radio-group { display: flex; gap: 6px; }
+        .status-radio { display: none; }
+        .status-label { 
+            padding: 6px 14px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-size: 0.7rem; 
+            font-weight: 800; 
+            transition: all 0.3s ease; 
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .status-label:hover { background: #f1f5f9; }
+        
+        .status-radio:checked + .label-present { background: rgba(16, 185, 129, 0.1); color: #10b981; border-color: rgba(16, 185, 129, 0.2); }
+        .status-radio:checked + .label-absent { background: rgba(239, 68, 68, 0.1); color: #dc2626; border-color: rgba(239, 68, 68, 0.2); }
+        .status-radio:checked + .label-late { background: rgba(245, 158, 11, 0.1); color: #f59e0b; border-color: rgba(245, 158, 11, 0.2); }
+        .status-radio:checked + .label-excused { background: rgba(59, 130, 246, 0.1); color: #2563eb; border-color: rgba(59, 130, 246, 0.2); }
+
+        .attendance-card {
+            background: white;
+            border-radius: 24px;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+        .premium-input {
+            background: #f8fafc !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 12px;
+            padding: 0.6rem 1rem;
+            font-weight: 600;
+            color: var(--dark-text) !important;
+        }
+    </style>
+</head>
+<body class="dashboard-body" style="background: #f8fafc;">
+    <div class="dashboard-wrapper">
+        <%- include('partials/sidebar.html') %>
+
+        <main class="main-panel w-100 p-4">
+            <!-- Header -->
+            <div class="dashboard-header mb-4 shadow-sm" style="background: white; border-radius: 24px; border: 1px solid rgba(0,0,0,0.05); padding: 2rem;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="dashboard-title" style="font-size: 2.2rem; font-weight: 800; margin-bottom: 0.5rem; background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                            <%= className %> Attendance
+                        </h1>
+                        <p class="text-secondary m-0" style="font-weight: 500;">Grade <%= grade %> — Section <%= section %> · <span class="text-primary fw-bold"><%= new Date(date).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) %></span></p>
+                    </div>
+                    <div class="d-flex gap-3 align-items-center">
+                        <input type="date" class="form-control premium-input shadow-sm" id="attendanceDate" value="<%= date %>" style="width: auto;">
+                        <button class="btn btn-primary px-4 py-2 rounded-pill fw-bold shadow-sm" id="saveAttendance">
+                            <i class="fas fa-save me-2"></i> Save / Update Attendance
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="attendance-card p-0 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="bg-light text-secondary small fw-800" style="text-transform: uppercase; letter-spacing: 1px;">
+                                <th class="px-4 py-3 border-0">Student ID</th>
+                                <th class="py-3 border-0">Student Name</th>
+                                <th class="py-3 border-0">Attendance Status</th>
+                                <th class="px-4 py-3 border-0">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% attendance.forEach((student, index) => { %>
+                            <tr class="transition">
+                                <td class="py-3 border-0">
+                                    <code class="text-primary fw-bold bg-primary bg-opacity-10 px-2 py-1 rounded small">STU-<%= student.student_id %></code>
+                                </td>
+                                <td class="px-4 py-3 border-0">
+                                    <div class="fw-bold text-dark"><%= student.first_name || 'Unknown' %> <%= student.last_name || '' %></div>
+                                </td>
+                                <td class="py-3 border-0">
+                                    <div class="status-radio-group">
+                                        <input type="radio" name="status_<%= student.student_pk %>" value="present" id="p_<%= student.student_pk %>" class="status-radio" data-student-id="<%= student.student_pk %>" <%= student.status === 'present' ? 'checked' : '' %>>
+                                        <label for="p_<%= student.student_pk %>" class="status-label label-present">Present</label>
+                                        
+                                        <input type="radio" name="status_<%= student.student_pk %>" value="absent" id="a_<%= student.student_pk %>" class="status-radio" data-student-id="<%= student.student_pk %>" <%= student.status === 'absent' ? 'checked' : '' %>>
+                                        <label for="a_<%= student.student_pk %>" class="status-label label-absent">Absent</label>
+                                        
+                                        <input type="radio" name="status_<%= student.student_pk %>" value="late" id="l_<%= student.student_pk %>" class="status-radio" data-student-id="<%= student.student_pk %>" <%= student.status === 'late' ? 'checked' : '' %>>
+                                        <label for="l_<%= student.student_pk %>" class="status-label label-late">Late</label>
+
+                                        <input type="radio" name="status_<%= student.student_pk %>" value="excused" id="e_<%= student.student_pk %>" class="status-radio" data-student-id="<%= student.student_pk %>" <%= student.status === 'excused' ? 'checked' : '' %>>
+                                        <label for="e_<%= student.student_pk %>" class="status-label label-excused">Excused</label>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3 border-0">
+                                    <%= new Date(date).toLocaleDateString() %>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/translations.js"></script><script src="/js/brocode-script.js"></script>
+    <script>
+        document.getElementById('saveAttendance').addEventListener('click', async () => {
+            const date = document.getElementById('attendanceDate').value;
+            const classId = '<%= classId %>';
+            const attendanceData = {};
+            
+            const rows = document.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                const radioChecked = row.querySelector('.status-radio:checked');
+                if (!radioChecked) return;
+                
+                const studentId = radioChecked.dataset.studentId;
+                attendanceData[studentId] = {
+                    status: radioChecked.value
+                };
+            });
+
+            const btn = document.getElementById('saveAttendance');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Submitting...';
+
+            try {
+                const response = await fetch('/teacher/attendance/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ classId, date, attendance: attendanceData })
+                });
+                const result = await response.json();
+                if (response.ok) {
+                    btn.innerHTML = '<i class="fas fa-check me-2"></i> Attendance Saved / Updated';
+                    btn.classList.replace('btn-primary', 'btn-success');
+                    
+                    // The socket event attendanceHistoryUpdated will handle DOM updates
+                    // Fallback to revert button state
+                    setTimeout(() => {
+                        btn.innerHTML = originalHtml;
+                        btn.classList.replace('btn-success', 'btn-primary');
+                        btn.disabled = false;
+                    }, 2000);
+                } else {
+                    alert('Error: ' + result.message);
+                    btn.innerHTML = originalHtml;
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                alert('Connection error while saving attendance');
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('attendanceDate').addEventListener('change', (e) => {
+            window.location.href = `/teacher/attendance/<%= classId %>/${e.target.value}`;
+        });
+
+        // Handle real-time updates for teacher dashboard
+        window.updateTeacherAttendance = function(data) {
+            if (data.classId && parseInt(data.classId) === parseInt('<%= classId %>')) {
+                // Update all status badges to Pending
+                const rows = document.querySelectorAll('tbody tr');
+                rows.forEach(row => {
+                    const statusCell = row.querySelector('td:nth-child(3)');
+                    if (statusCell) statusCell.classList.add('table-success');
+                });
+                
+                // Show a brief toast or notification if needed
+                console.log("Attendance history visually updated via Socket.IO");
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transcript - <%= student.first_name %> <%= student.last_name %></title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/all.min.css">
+    <style>
+        body { font-family: 'Times New Roman', serif; background: #d1d5db; margin: 0; padding: 0; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+        /* Control bar */
+        .no-print { background:#fff; padding:.6rem 2rem; position:sticky; top:0; z-index:1000; display:flex; justify-content:center; align-items:center; gap:1rem; box-shadow:0 2px 8px rgba(0,0,0,.1); font-family:'Inter',sans-serif; }
+        .btn-ctrl { padding:.45rem 1.2rem; border-radius:7px; font-weight:600; border:1px solid #ccc; background:#fff; color:#333; cursor:pointer; text-decoration:none; font-size:.86rem; transition:all .2s; }
+        .btn-ctrl:hover { background:#f1f5f9; }
+        .btn-ctrl.primary { background:#1e3a8a; color:#fff; border-color:#1e3a8a; }
+        .btn-ctrl.primary:hover { background:#1e40af; }
+
+        /* A4 Paper */
+        .transcript-paper {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 32px auto;
+            background: #fff;
+            padding: 14mm 16mm 16mm;
+            box-shadow: 0 8px 28px rgba(0,0,0,.15);
+            position: relative;
+            page-break-after: always;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        /* Watermark */
+        .watermark {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 68px;
+            font-weight: 900;
+            color: rgba(30, 58, 138, 0.09);
+            text-align: center;
+            line-height: 1.1;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 0;
+            letter-spacing: 4px;
+            font-family: 'Arial', sans-serif;
+        }
+
+        /* Page content above watermark */
+        .page-content { position: relative; z-index: 1; }
+
+        /* Title */
+        .title-section { text-align: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2.5px solid #1e3a8a; }
+        .title-section h1 { font-size: 22px; font-weight: 900; margin: 0 0 4px; text-transform: uppercase; letter-spacing: 2px; color: #1e3a8a; font-family: 'Arial', sans-serif; }
+        .title-section h2 { font-size: 13px; font-weight: 700; margin: 0; text-transform: uppercase; letter-spacing: 3px; color: #1e3a8a; }
+
+        /* Student Info */
+        .student-info { margin-bottom: 14px; font-size: 13px; }
+        .info-row { display: flex; align-items: baseline; margin-bottom: 3px; }
+        .info-label { font-weight: 700; min-width: 110px; }
+        .info-sep { margin: 0 8px; font-weight: 700; }
+        .info-val { font-weight: 400; }
+
+        /* Transcript Table */
+        table.tr-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            border: 2.5px solid #1e3a8a;
+        }
+        table.tr-table th {
+            background: #1e3a8a;
+            color: #fff;
+            text-align: center;
+            padding: 7px 6px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 11.5px;
+            border: 1.5px solid #fff;
+        }
+        table.tr-table th.subject-h { text-align: center; width: 36%; font-size: 13px; }
+        table.tr-table th.avg-h { width: 16%; }
+        table.tr-table td {
+            border: 1px solid #9ca3af;
+            padding: 5px 7px;
+            text-align: center;
+            vertical-align: middle;
+            font-size: 12.5px;
+        }
+        table.tr-table td.subject-cell { text-align: left; padding-left: 10px; font-weight: 500; text-transform: uppercase; font-size: 12px; }
+        table.tr-table tbody tr:nth-child(even) { background: #f9fafb; }
+        table.tr-table tbody tr:hover { background: #eff6ff; }
+
+        /* Summary rows */
+        table.tr-table tr.sum-row td { font-weight: 700; background: #f0f4ff; border-top: 1.5px solid #1e3a8a; }
+        table.tr-table tr.sum-row td.subject-cell { background: #e8edf8; }
+        table.tr-table tr.sum-row:first-of-type td { border-top: 2px solid #1e3a8a; }
+
+        /* Page footer */
+        .page-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 22px;
+            font-size: 12px;
+            border-top: 1px solid #000;
+            padding-top: 8px;
+        }
+        .footer-sig { min-width: 180px; }
+        .sig-line { display: inline-block; width: 140px; border-bottom: 1px solid #000; margin-left: 4px; }
+
+        /* Print btn on paper */
+        .paper-print-btn {
+            position: absolute; top: 10mm; right: 14mm;
+            font-size: 10px; font-weight: 700; cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            background: rgba(30,58,138,.07); color: #1e3a8a;
+            border: 1px solid rgba(30,58,138,.2);
+            padding: 3px 10px; border-radius: 20px; transition: all .2s;
+        }
+        .paper-print-btn:hover { background: #1e3a8a; color: #fff; }
+
+        /* Incomplete warning */
+        .incomplete-warn {
+            background: #fee2e2; border: 1px solid #ef4444;
+            color: #b91c1c; padding: 6px 14px; border-radius: 6px;
+            font-size: 12px; font-weight: 700; text-align: center;
+            margin-bottom: 10px; font-family: 'Inter', sans-serif;
+        }
+
+        /* Empty state */
+        .empty-notice { text-align: center; padding: 40px 20px; border: 2px dashed #ccc; border-radius: 8px; color: #888; margin: 20px 0; }
+
+        @media print {
+            body { background: #fff; }
+            .no-print { display: none !important; }
+            .dont-print-me { display: none !important; }
+            .transcript-paper { margin: 0 auto; box-shadow: none; padding: 12mm 14mm 14mm; page-break-after: always; }
+        }
+    </style>
+    <script>
+        function printSinglePage(idx) {
+            document.querySelectorAll('.transcript-paper').forEach((p, i) => {
+                if (i !== idx) p.classList.add('dont-print-me');
+            });
+            window.print();
+            setTimeout(() => document.querySelectorAll('.transcript-paper').forEach(p => p.classList.remove('dont-print-me')), 700);
+        }
+    </script>
+</head>
+<body>
+
+<!-- Control Bar -->
+<div class="no-print">
+    <a href="/admin/transcripts" class="btn-ctrl">&#8592; Back</a>
+    <button onclick="window.print()" class="btn-ctrl primary">
+        <i class="fas fa-print"></i> Print All
+    </button>
+    <span style="font-family:'Inter',sans-serif;font-size:.78rem;color:#64748b;">Ref: <%= transcriptNum %></span>
+</div>
+
+<%
+    /* ===== DATA PROCESSING ===== */
+    let yearsData = [];
+    if (grades && grades.length > 0) {
+        const ym = {};
+        grades.forEach(g => {
+            if (!ym[g.academic_year]) ym[g.academic_year] = g.grade_level || student.grade_level || '?';
+        });
+        yearsData = Object.keys(ym).sort().map(y => ({ year: y, grade: ym[y] }));
+    }
+    const gradesByYear = {};
+    yearsData.forEach(item => { gradesByYear[item.year] = grades.filter(g => g.academic_year === item.year); });
+    const hasGrades = yearsData.length > 0;
+
+    function ordSuffix(n) {
+        const v = parseInt(n);
+        if (isNaN(v)) return n;
+        const s = ['th','st','nd','rd'], r = v % 100;
+        return v + (s[(r - 20) % 10] || s[r] || s[0]);
+    }
+    function getRemark(avg) {
+        if (avg >= 85) return 'Excellent Performance';
+        if (avg >= 75) return 'Good Performance';
+        return 'Needs Improvement';
+    }
+%>
+
+<% if (!hasGrades) { %>
+<!-- Empty Page -->
+<div class="transcript-paper">
+    <button onclick="printSinglePage(0)" class="paper-print-btn no-print">Download</button>
+    <div class="page-content">
+        <div class="title-section">
+            <h1>Student Academic Transcript</h1>
+            <h2><%= schoolName || 'Abdigudina Elementary School' %></h2>
+        </div>
+        <div class="student-info">
+            <div class="info-row"><span class="info-label">Student Name</span><span class="info-sep">:</span><span class="info-val"><%= student.first_name %> <%= student.last_name %></span></div>
+            <div class="info-row"><span class="info-label">Student ID</span><span class="info-sep">:</span><span class="info-val"><%= student.student_id %></span></div>
+            <div class="info-row"><span class="info-label">Grade / Class</span><span class="info-sep">:</span><span class="info-val">Grade <%= student.grade_level || 'N/A' %></span></div>
+            <div class="info-row"><span class="info-label">Section</span><span class="info-sep">:</span><span class="info-val"><%= student.section || 'N/A' %></span></div>
+        </div>
+        <div class="empty-notice">
+            <div style="font-size:32px;margin-bottom:10px;">&#128203;</div>
+            <p><strong>No approved academic records found.</strong></p>
+            <p style="font-size:12px;margin-top:6px;">Grades must be submitted and approved before appearing on the transcript.</p>
+        </div>
+        <div class="page-footer">
+            <div class="footer-sig">Prepared By: <span class="sig-line"></span></div>
+            <div>Date: <span class="sig-line"></span></div>
+            <div>Page 1 of 1</div>
+        </div>
+    </div>
+</div>
+
+<% } else { %>
+<% yearsData.forEach((yearObj, pageIndex) => {
+    const yearGrades = gradesByYear[yearObj.year] || [];
+
+    /* Build courses map from enrollments */
+    const cm = {};
+    if (typeof enrolledCourses !== 'undefined' && enrolledCourses.length > 0) {
+        enrolledCourses.forEach(ec => {
+            if (String(ec.enrollment_grade) === String(yearObj.grade)) {
+                cm[ec.course_id] = { name: ec.course_name, sem1: undefined, sem2: undefined, order: ec.course_name };
+            }
+        });
+    }
+
+    yearGrades.forEach(g => {
+        let cid = g.course_id;
+        let cName = g.class_name || 'General';
+        
+        if (cid && cid !== 0) {
+            if (!cm[cid]) cm[cid] = { name: cName, sem1: undefined, sem2: undefined, order: cName };
+        } else {
+            cid = 'fallback_' + cName;
+            if (!cm[cid]) cm[cid] = { name: cName, sem1: undefined, sem2: undefined, order: cName };
+        }
+
+        const sk = String(g.semester).trim();
+        const sc = parseFloat(g.score);
+        if (sk === 'Semester 1' || sk === '1') cm[cid].sem1 = sc;
+        else if (sk === 'Semester 2' || sk === '2') cm[cid].sem2 = sc;
+    });
+    
+    const courses = Object.values(cm).sort((a, b) => String(a.order || '').localeCompare(String(b.order || '')));
+
+    /* Accumulators */
+    let sumS1 = 0, cntS1 = 0, sumS2 = 0, cntS2 = 0, sumAvg = 0;
+    courses.forEach(c => {
+        let subjAvg = 0, termCnt = 0;
+        if (c.sem1 !== undefined) { sumS1 += c.sem1; cntS1++; subjAvg += c.sem1; termCnt++; }
+        if (c.sem2 !== undefined) { sumS2 += c.sem2; cntS2++; subjAvg += c.sem2; termCnt++; }
+        if (termCnt > 0) { sumAvg += subjAvg / termCnt; }
+    });
+
+    const term1Avg = cntS1 > 0 ? sumS1 / cntS1 : 0;
+    const term2Avg = cntS2 > 0 ? sumS2 / cntS2 : 0;
+    
+    let finalAvg = 0;
+    if (cntS1 > 0 && cntS2 > 0) finalAvg = (term1Avg + term2Avg) / 2;
+    else if (cntS1 > 0) finalAvg = term1Avg;
+    else if (cntS2 > 0) finalAvg = term2Avg;
+
+    const hist = history && history.find(h => h.academic_year === yearObj.year);
+    const rank = rankByAcademicYear[yearObj.year] || (hist && hist.rank) || '';
+    const remark = getRemark(finalAvg);
+    const gradeLabel = ordSuffix(yearObj.grade);
+    const yearShort = yearObj.year.split('/')[0];
+%>
+<div class="transcript-paper">
+    <div class="watermark">OFFICIAL<br>TRANSCRIPT</div>
+    <button onclick="printSinglePage(<%= pageIndex %>)" class="paper-print-btn no-print">
+        <i class="fas fa-download"></i> This Page
+    </button>
+
+    <div class="page-content">
+        <% if (typeof hasIncompleteGrades !== 'undefined' && hasIncompleteGrades) { %>
+        <div class="incomplete-warn no-print">
+            <i class="fas fa-exclamation-triangle"></i>
+            INCOMPLETE — Some grades are pending approval or rejected.
+        </div>
+        <% } %>
+
+        <!-- TITLE -->
+        <div class="title-section">
+            <h1>Student Academic Transcript</h1>
+            <h2>Academic Year: <%= yearObj.year %></h2>
+        </div>
+
+        <!-- STUDENT INFO -->
+        <div class="student-info">
+            <div class="info-row"><span class="info-label">Student Name</span><span class="info-sep">:</span><span class="info-val"><%= student.first_name %> <%= student.last_name %></span></div>
+            <div class="info-row"><span class="info-label">Student ID</span><span class="info-sep">:</span><span class="info-val"><%= student.student_id %></span></div>
+            <div class="info-row"><span class="info-label">Grade / Class</span><span class="info-sep">:</span><span class="info-val">Grade <%= yearObj.grade %></span></div>
+            <div class="info-row"><span class="info-label">Section</span><span class="info-sep">:</span><span class="info-val"><%= student.section || 'N/A' %></span></div>
+        </div>
+
+        <!-- GRADE TABLE -->
+        <table class="tr-table">
+            <thead>
+                <tr>
+                    <th rowspan="2" class="subject-h">Subject</th>
+                    <th colspan="2"><%= gradeLabel %> Grade &mdash; <%= yearShort %></th>
+                    <th rowspan="2" class="avg-h">Average</th>
+                </tr>
+                <tr>
+                    <th style="width:16%;">1<sup>st</sup> Term</th>
+                    <th style="width:16%;">2<sup>nd</sup> Term</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% courses.forEach(c => {
+                    let avg = 0, cnt = 0;
+                    if (c.sem1 !== undefined) { avg += c.sem1; cnt++; }
+                    if (c.sem2 !== undefined) { avg += c.sem2; cnt++; }
+                    avg = cnt > 0 ? avg / cnt : 0;
+                %>
+                <tr>
+                    <td class="subject-cell"><%= c.name %></td>
+                    <td><%= c.sem1 !== undefined ? Math.round(c.sem1) : '' %></td>
+                    <td><%= c.sem2 !== undefined ? Math.round(c.sem2) : '' %></td>
+                    <td><strong><%= avg > 0 ? avg.toFixed(2) : '' %></strong></td>
+                </tr>
+                <% }); %>
+
+                <!-- TOTAL -->
+                <tr class="sum-row">
+                    <td class="subject-cell">Total</td>
+                    <td><%= cntS1 > 0 ? Math.round(sumS1) : '' %></td>
+                    <td><%= cntS2 > 0 ? Math.round(sumS2) : '' %></td>
+                    <td><%= (cntS1 > 0 || cntS2 > 0) ? sumAvg.toFixed(2) : '' %></td>
+                </tr>
+                <!-- AVERAGE -->
+                <tr class="sum-row">
+                    <td class="subject-cell">Average</td>
+                    <td><%= cntS1 > 0 ? term1Avg.toFixed(2) : '' %></td>
+                    <td><%= cntS2 > 0 ? term2Avg.toFixed(2) : '' %></td>
+                    <td><%= (cntS1 > 0 || cntS2 > 0) ? finalAvg.toFixed(2) : '' %></td>
+                </tr>
+                <!-- RANK -->
+                <tr class="sum-row">
+                    <td class="subject-cell">Rank</td>
+                    <td><%= rank %></td>
+                    <td></td>
+                    <td>&mdash;</td>
+                </tr>
+                <!-- CONDUCT -->
+                <tr class="sum-row">
+                    <td class="subject-cell">Conduct</td>
+                    <td>A</td>
+                    <td>A</td>
+                    <td>A</td>
+                </tr>
+                <!-- REMARK -->
+                <tr class="sum-row">
+                    <td class="subject-cell">Remark</td>
+                    <td><%= cntS1 > 0 ? getRemark(term1Avg) : '' %></td>
+                    <td><%= cntS2 > 0 ? getRemark(term2Avg) : '' %></td>
+                    <td>&mdash;</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- PAGE FOOTER -->
+        <div class="page-footer">
+            <div class="footer-sig">Prepared By: <span class="sig-line"></span></div>
+            <div>Date: <span class="sig-line"></span></div>
+            <div>Page <%= pageIndex + 1 %> of <%= yearsData.length %></div>
+        </div>
+    </div>
+</div>
+<% }); %>
+<% } %>
+
+</body>
+</html>
