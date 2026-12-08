@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -43,7 +43,7 @@
             <% } %>
 
             <!-- Add/Edit Course Form -->
-            <div id="add-course-form" class="glass-panel mb-4 shadow-lg" style="display: none; background: white !important; border-radius: 24px; border: 1px solid rgba(0,0,0,0.05);">
+            <div id="add-course-form" class="glass-panel mb-4 shadow-lg" style="display: none; background: var(--panel-bg) !important; border-radius: 24px; border: 1px solid rgba(0,0,0,0.05);">
                 <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
                     <h3 class="h5 fw-bold m-0" style="color: var(--dark-text)"><i class="fas fa-book me-2 text-primary"></i>Course Definition</h3>
                     <button class="btn btn-sm btn-light rounded-pill px-3 fw-bold" onclick="toggleForm()" style="color: var(--dark-text);">Cancel <i class="fas fa-times ms-1"></i></button>
@@ -121,7 +121,7 @@
             </div>
 
             <!-- Filter Bar -->
-            <div class="glass-panel mb-4 p-4" style="background: white !important; border-radius: 24px; border: 1px solid rgba(0,0,0,0.05);">
+            <div class="glass-panel mb-4 p-4" style="background: var(--panel-bg) !important; border-radius: 24px; border: 1px solid rgba(0,0,0,0.05);">
                 <form action="/admin/courses" method="GET" class="row g-3 align-items-center">
                     <div class="col-md-3">
                         <label class="text-secondary small mb-1 fw-bold text-uppercase" style="font-size: 0.65rem;">Filter by Grade</label>
@@ -152,7 +152,7 @@
             </div>
 
             <!-- Courses List -->
-            <div class="glass-panel" style="background: white !important; border-radius: 24px;">
+            <div class="glass-panel" style="background: var(--panel-bg) !important; border-radius: 24px;">
                 <div class="d-flex justify-content-between align-items-center mb-4 p-4 border-bottom border-secondary border-opacity-10">
                     <h3 class="h5 fw-bold m-0" style="color: var(--dark-text)"><i class="fas fa-list-ul me-2 text-primary"></i>Curriculum Directory</h3>
                     <div class="text-secondary small fw-bold">

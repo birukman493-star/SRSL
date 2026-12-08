@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -62,7 +62,7 @@
                             <button type="button" onclick="document.getElementById('gradeInput').value='<%= i %>'; document.getElementById('filterForm').submit();" class="btn btn-light filter-badge <%= (typeof filters !== 'undefined' && filters.grade == i) ? 'active' : '' %> rounded-pill px-3 py-1 fw-bold small shadow-sm border" style="font-size: 0.75rem;">Grade <%= i %></button>
                         <% } %>
                     </div>
-                    <div class="glass-panel mb-4 p-3 shadow-sm" style="background: white !important; border-radius: 20px; border: 1px solid rgba(0,0,0,0.05);">
+                    <div class="glass-panel mb-4 p-3 shadow-sm" style="background: var(--panel-bg) !important; border-radius: 20px; border: 1px solid rgba(0,0,0,0.05);">
                         <form id="filterForm" action="/admin/grades" method="GET" class="row g-2 align-items-center">
                             <input type="hidden" name="grade" id="gradeInput" value="<%= (typeof filters !== 'undefined') ? filters.grade : '' %>">
                             <div class="col-md-3">
@@ -91,7 +91,7 @@
                             <div class="col-md-2"><a href="/admin/grades" class="btn btn-light btn-sm w-100 fw-bold rounded-2 border">Clear</a></div>
                         </form>
                     </div>
-                    <div class="glass-panel" style="background: white !important; border-radius: 24px;">
+                    <div class="glass-panel" style="background: var(--panel-bg) !important; border-radius: 24px;">
                         <div class="table-responsive">
                             <table class="table table-hover align-middle mb-0 admin-student-grades">
                                 <thead>
@@ -190,7 +190,7 @@
                 </div>
                 <!-- Grade Approvals Tab -->
                 <div class="tab-pane fade" id="approval-grades" role="tabpanel">
-                    <div class="glass-panel p-0 overflow-hidden" style="background: white !important; border-radius: 24px;">
+                    <div class="glass-panel p-0 overflow-hidden" style="background: var(--panel-bg) !important; border-radius: 24px;">
                         <div class="table-responsive">
                             <table class="table table-hover align-middle m-0">
                                 <thead>
@@ -230,7 +230,7 @@
                 </div>
                 <!-- Attendance Approvals Tab -->
                 <div class="tab-pane fade" id="approval-attendance" role="tabpanel">
-                    <div class="glass-panel p-0 overflow-hidden" style="background: white !important; border-radius: 24px;">
+                    <div class="glass-panel p-0 overflow-hidden" style="background: var(--panel-bg) !important; border-radius: 24px;">
                         <div class="table-responsive">
                             <table class="table table-hover align-middle m-0">
                                 <thead>
@@ -276,7 +276,7 @@
                     <div id="resultApprovalsContainer"><div class="text-center py-5 text-secondary"><i class="fas fa-spinner fa-spin fa-2x mb-3"></i><p>Click the tab to load pending results</p></div></div>
                 </div>
                 <div class="tab-pane fade" id="edit-history" role="tabpanel">
-                    <div class="glass-panel p-0 overflow-hidden" style="background: white !important; border-radius: 24px;">
+                    <div class="glass-panel p-0 overflow-hidden" style="background: var(--panel-bg) !important; border-radius: 24px;">
                         <div class="table-responsive">
                             <table class="table table-hover align-middle m-0">
                                 <thead>
@@ -423,7 +423,7 @@
             const container = document.getElementById('resultApprovalsContainer');
             try {
                 const res = await fetch('/admin/student-results/pending'); const data = await res.json();
-                if (!data.success || data.results.length === 0) { container.innerHTML = '<div class="glass-panel p-0 overflow-hidden" style="background:white!important;border-radius:24px"><div class="text-center py-5 text-secondary"><i class="fas fa-check-circle fa-3x mb-3 text-success"></i><p class="fw-bold">No pending results to approve.</p></div></div>'; return; }
+                if (!data.success || data.results.length === 0) { container.innerHTML = '<div class="glass-panel p-0 overflow-hidden" style="background: var(--panel-bg) !important;border-radius:24px"><div class="text-center py-5 text-secondary"><i class="fas fa-check-circle fa-3x mb-3 text-success"></i><p class="fw-bold">No pending results to approve.</p></div></div>'; return; }
                 const badge = document.getElementById('resultApprovalsBadge'); badge.textContent = data.results.length; badge.style.display = '';
                 const groups = {};
                 data.results.forEach(r => { const key = r.gs_id + '|' + r.course_name + '|' + r.class_name + '|' + r.semester; if (!groups[key]) groups[key] = { info: r, rows: [] }; groups[key].rows.push(r); });

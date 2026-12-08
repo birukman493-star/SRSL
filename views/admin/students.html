@@ -55,7 +55,7 @@
                     s.registration_status === 'submitted').length : 0; %>
                     <% if (submittedStudents> 0) { %>
                         <div class="glass-panel mb-4 p-4 d-flex align-items-center justify-content-between"
-                            style="background: white !important; border-radius: 24px; border: 1px solid rgba(6,182,212,0.1) !important; border-left: 6px solid #06b6d4 !important; box-shadow: var(--shadow-sm);">
+                            style="background: var(--panel-bg) !important; border-radius: 24px; border: 1px solid rgba(6,182,212,0.1) !important; border-left: 6px solid #06b6d4 !important; box-shadow: var(--shadow-sm);">
                             <div class="d-flex align-items-center">
                                 <div class="bg-cyan-50 text-cyan-600 rounded-circle d-flex align-items-center justify-content-center me-4 shadow-sm"
                                     style="width: 54px; height: 54px; background: rgba(6,182,212,0.08); color: #06b6d4;">
@@ -79,7 +79,7 @@
 
                             <!-- Registration Form -->
                             <div id="registration-form" class="glass-panel mb-4 shadow-lg"
-                                style="display: none; background: white !important; border-radius: 24px; border: 1px solid rgba(0,0,0,0.05);">
+                                style="display: none; background: var(--panel-bg) !important; border-radius: 24px; border: 1px solid rgba(0,0,0,0.05);">
                                 <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
                                     <h3 class="h5 fw-bold m-0" style="color: var(--dark-text)"><i
                                             class="fas fa-user-edit me-2 text-primary"></i>Student Admission Form</h3>
@@ -292,7 +292,7 @@
                             </div>
 
                             <!-- Students Table -->
-                            <div class="glass-panel" style="background: white !important; border-radius: 24px;">
+                            <div class="glass-panel" style="background: var(--panel-bg) !important; border-radius: 24px;">
                                 <div
                                     class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-secondary border-opacity-10">
                                     <h3 class="h5 fw-bold m-0" style="color: var(--dark-text)"><i

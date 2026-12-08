@@ -13,29 +13,32 @@
 [data-theme="amber"] {
   --primary-accent: #f59e0b;
 }
-/* Dark mode */
-@media (prefers-color-scheme: dark) {
-  body {
-    background: var(--dark-bg);
-    color: var(--text-dark);
-  }
-  .glass-card {
-    background: var(--card-bg-dark);
-    backdrop-filter: blur(12px);
-    color: var(--text-dark);
-  }
+/* Dark mode (driven by app theme attribute) */
+[data-theme="dark"] body,
+.dark body {
+  background: var(--bg-main, #0b0d12);
+  color: var(--text-dark);
 }
+
+[data-theme="dark"] .glass-card,
+.dark .glass-card {
+  background: var(--card-bg-dark);
+  backdrop-filter: blur(12px);
+  color: var(--text-dark);
+}
+
+[data-theme="dark"] .grade-table th,
+.dark .grade-table th {
+  background: #1e293b;
+  color: #cbd5e1;
+}
+
 /* Light mode */
-@media (prefers-color-scheme: light) {
-  body {
-    background: #f8fafc;
-    color: var(--text-light);
-  }
-  .glass-card {
-    background: var(--card-bg-light);
-    backdrop-filter: blur(12px);
-    color: var(--text-light);
-  }
+:root .glass-card,
+[data-theme="light"] .glass-card {
+  background: var(--card-bg-light);
+  backdrop-filter: blur(12px);
+  color: var(--text-light);
 }
 /* Glass card */
 .glass-card {

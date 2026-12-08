@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -34,7 +34,7 @@
             <!-- Stats Overview Cards -->
             <div class="row g-4 mb-4">
                 <div class="col-md-3">
-                    <div class="glass-panel text-center" style="background: white !important; border-radius: 24px; border: 1px solid rgba(0,0,0,0.05);">
+                    <div class="glass-panel text-center" style="background: var(--panel-bg) !important; border-radius: 24px; border: 1px solid rgba(0,0,0,0.05);">
                         <div class="sidebar-user-avatar m-0 mx-auto mb-3" style="width: 54px; height: 54px; background: rgba(37,99,235,0.08); color: var(--primary-color); border:none;">
                             <i class="fas fa-user-graduate" style="font-size: 1.3rem;"></i>
                         </div>
@@ -43,7 +43,7 @@
                     </div>
                 </div>
                 <div class="col-md-3">
-                    <div class="glass-panel text-center" style="background: white !important; border-radius: 24px; border: 1px solid rgba(0,0,0,0.05);">
+                    <div class="glass-panel text-center" style="background: var(--panel-bg) !important; border-radius: 24px; border: 1px solid rgba(0,0,0,0.05);">
                         <div class="sidebar-user-avatar m-0 mx-auto mb-3" style="width: 54px; height: 54px; background: rgba(236,72,153,0.08); color: #ec4899; border:none;">
                             <i class="fas fa-chalkboard-teacher" style="font-size: 1.3rem;"></i>
                         </div>
@@ -52,7 +52,7 @@
                     </div>
                 </div>
                 <div class="col-md-3">
-                    <div class="glass-panel text-center" style="background: white !important; border-radius: 24px; border: 1px solid rgba(0,0,0,0.05);">
+                    <div class="glass-panel text-center" style="background: var(--panel-bg) !important; border-radius: 24px; border: 1px solid rgba(0,0,0,0.05);">
                         <div class="sidebar-user-avatar m-0 mx-auto mb-3" style="width: 54px; height: 54px; background: rgba(16,185,129,0.08); color: #10b981; border:none;">
                             <i class="fas fa-school" style="font-size: 1.3rem;"></i>
                         </div>
@@ -61,7 +61,7 @@
                     </div>
                 </div>
                 <div class="col-md-3">
-                    <div class="glass-panel text-center position-relative" style="background: white !important; border-radius: 24px; border: 1px solid rgba(0,0,0,0.05);">
+                    <div class="glass-panel text-center position-relative" style="background: var(--panel-bg) !important; border-radius: 24px; border: 1px solid rgba(0,0,0,0.05);">
                         <div class="sidebar-user-avatar m-0 mx-auto mb-3" style="width: 54px; height: 54px; background: rgba(245,158,11,0.08); color: #f59e0b; border:none;">
                             <i class="fas fa-envelope-open-text" style="font-size: 1.3rem;"></i>
                         </div>
@@ -78,7 +78,7 @@
             <div class="row g-4 mb-4">
                 <!-- Recent Registrations -->
                 <div class="col-lg-8">
-                    <div class="glass-panel h-100" style="background: white !important; border-radius: 24px;">
+                    <div class="glass-panel h-100" style="background: var(--panel-bg) !important; border-radius: 24px;">
                         <div class="d-flex justify-content-between align-items-center mb-4">
                             <h3 class="h5 fw-bold m-0" style="color: var(--dark-text);"><i class="fas fa-users-cog me-2 text-primary"></i>Recent Registrations</h3>
                             <a href="/admin/users" class="text-primary small fw-bold text-decoration-none">View Directory <i class="fas fa-arrow-right ms-1" style="font-size: 0.7rem;"></i></a>
@@ -129,7 +129,7 @@
 
                 <!-- Grade Distribution -->
                 <div class="col-lg-4">
-                    <div class="glass-panel h-100" style="background: white !important; border-radius: 24px;">
+                    <div class="glass-panel h-100" style="background: var(--panel-bg) !important; border-radius: 24px;">
                         <h3 class="h5 fw-bold mb-4" style="color: var(--dark-text);"><i class="fas fa-chart-pie me-2 text-success"></i>Enrollment Bias</h3>
                         <div class="mt-4">
                             <% if (typeof gradeDistribution !== "undefined" && gradeDistribution) { %>
@@ -166,7 +166,7 @@
                 </div>
                 
                 <div class="col-md-4">
-                    <div class="glass-panel text-center p-4 h-100 border-top border-primary border-4 shadow-sm" style="background: white !important; border-radius: 0 0 24px 24px;">
+                    <div class="glass-panel text-center p-4 h-100 border-top border-primary border-4 shadow-sm" style="background: var(--panel-bg) !important; border-radius: 0 0 24px 24px;">
                         <i class="fas fa-chart-line fa-3x text-primary mb-4 opacity-30"></i>
                         <h4 class="h5 fw-bold" style="color: var(--dark-text);">Attendance Analytics</h4>
                         <p class="text-secondary small mb-4 fw-medium">Generate trends and heatmaps of student presence across all grades.</p>
@@ -175,16 +175,16 @@
                 </div>
                 
                 <div class="col-md-4">
-                    <div class="glass-panel text-center p-4 h-100 border-top border-success border-4 shadow-sm" style="background: white !important; border-radius: 0 0 24px 24px;">
+                    <div class="glass-panel text-center p-4 h-100 border-top border-success border-4 shadow-sm" style="background: var(--panel-bg) !important; border-radius: 0 0 24px 24px;">
                         <i class="fas fa-graduation-cap fa-3x text-success mb-4 opacity-30"></i>
                         <h4 class="h5 fw-bold" style="color: var(--dark-text);">Grade Performance</h4>
                         <p class="text-secondary small mb-4 fw-medium">Identify top performers and at-risk students with detailed breakdowns.</p>
-                        <a href="/admin/rankings" class="btn btn-hero btn-secondary w-100 py-2 fw-bold rounded-3" style="background: var(--dark-text);">View Rankings</a>
+                        <a href="/admin/rankings" class="btn btn-hero btn-secondary w-100 py-2 fw-bold rounded-3" style="background: var(--primary-color); color: #ffffff;">View Rankings</a>
                     </div>
                 </div>
                 
                 <div class="col-md-4">
-                    <div class="glass-panel text-center p-4 h-100 border-top border-warning border-4 shadow-sm" style="background: white !important; border-radius: 0 0 24px 24px;">
+                    <div class="glass-panel text-center p-4 h-100 border-top border-warning border-4 shadow-sm" style="background: var(--panel-bg) !important; border-radius: 0 0 24px 24px;">
                         <i class="fas fa-university fa-3x text-warning mb-4 opacity-30"></i>
                         <h4 class="h5 fw-bold" style="color: var(--dark-text);">System Operations</h4>
                         <p class="text-secondary small mb-4 fw-medium">Audit logs, system uptime, and resource utilization reports.</p>

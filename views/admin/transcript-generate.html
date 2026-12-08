@@ -133,13 +133,24 @@
         .empty-notice { text-align: center; padding: 40px 20px; border: 2px dashed #ccc; border-radius: 8px; color: #888; margin: 20px 0; }
 
         @media print {
-            body { background: #fff; }
+            body { background: #fff !important; }
             .no-print { display: none !important; }
             .dont-print-me { display: none !important; }
             .transcript-paper { margin: 0 auto; box-shadow: none; padding: 12mm 14mm 14mm; page-break-after: always; }
         }
+
+        [data-theme="dark"] body { background: #0b0d12; }
+        [data-theme="dark"] .no-print { background: #151922; border-bottom: 1px solid rgba(255,255,255,0.1); box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
+        [data-theme="dark"] .no-print .btn-ctrl { background: #202530; border-color: rgba(255,255,255,0.14); color: #f8fafc; }
+        [data-theme="dark"] .no-print .btn-ctrl:hover { background: #2b3242; }
+        [data-theme="dark"] .no-print .btn-ctrl.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+        [data-theme="dark"] .no-print span { color: #94a3b8 !important; }
     </style>
     <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        })();
         function printSinglePage(idx) {
             document.querySelectorAll('.transcript-paper').forEach((p, i) => {
                 if (i !== idx) p.classList.add('dont-print-me');

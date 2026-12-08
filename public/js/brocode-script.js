@@ -42,7 +42,7 @@ function initializeApp() {
     initCounters();
     initScrollReveal();
     initDashboardSidebar();
-    
+
     // Initialize Socket.io client safely for real-time attendance updates
     if (typeof io !== 'undefined') {
         const socket = io({
@@ -112,17 +112,17 @@ function initializeApp() {
 
         socket.on('studentAttendanceUpdated', (data) => {
             console.log("RECEIVED ATTENDANCE UPDATE:", data);
-            
+
             // Search for premium card by primary key, registration ID, or studentUserId
-            let card = document.querySelector(`.premium-card[data-student-id="${data.studentId}"]`) || 
-                       document.querySelector(`.premium-card[data-student-id="${data.studentRegId}"]`);
-            
+            let card = document.querySelector(`.premium-card[data-student-id="${data.studentId}"]`) ||
+                document.querySelector(`.premium-card[data-student-id="${data.studentRegId}"]`);
+
             if (card) {
                 updateAttendanceCard(card, data);
             } else {
                 updateAttendanceCard(data);
             }
-            
+
             // Admin dashboard: globally show a quick toast
             if (window.currentUser?.role === 'admin') {
                 showAdminAttendanceToast(data);
@@ -167,13 +167,13 @@ function initializeApp() {
         if (!data) return;
 
         const { studentId, studentRegId, totalPresent, totalAbsent, subject, status } = data;
-        
+
         if (!card) {
             card = document.querySelector(`.premium-card[data-student-id="${studentId}"]`) ||
-                   document.querySelector(`.premium-card[data-student-id="${studentRegId}"]`);
+                document.querySelector(`.premium-card[data-student-id="${studentRegId}"]`);
         }
         if (!card) return;
-        
+
         let attendanceRate = '100';
         const total = totalPresent + totalAbsent;
         if (total > 0) {
@@ -200,13 +200,13 @@ function initializeApp() {
                 subjectRow.className = 'd-flex justify-content-between align-items-center bg-white p-2 rounded shadow-sm border border-opacity-10 transition hover-scale';
                 container.appendChild(subjectRow);
             }
-            
+
             let badgeClass = 'bg-secondary';
             if (status === 'present') badgeClass = 'bg-success bg-opacity-10 text-success border border-success border-opacity-25';
             else if (status === 'absent') badgeClass = 'bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25';
             else if (status === 'late') badgeClass = 'bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25';
             else if (status === 'excused') badgeClass = 'bg-info bg-opacity-10 text-info border border-info border-opacity-25';
-            
+
             subjectRow.innerHTML = `
                 <span class="small fw-800 text-dark"><i class="fas fa-book me-2 opacity-50"></i>${subject}</span>
                 <span class="badge ${badgeClass} text-uppercase shadow-xs" style="font-size: 0.65rem; letter-spacing: 0.5px;">${status}</span>
@@ -302,114 +302,124 @@ function initNavigation() {
         });
     }
 }
-    // ===== THEME MANAGEMENT =====
-    function initTheme() {
-        const html = document.documentElement;
-        const body = document.body;
-        const savedTheme = localStorage.getItem('theme') || 'light';
+// ===== THEME MANAGEMENT =====
+function initTheme() {
+    const html = document.documentElement;
+    const body = document.body;
+    const savedTheme = localStorage.getItem('theme') || 'light';
 
-        // Apply theme immediately (without transition on first load)
-        const applyTheme = (theme, animate) => {
-            if (!animate) {
-                html.style.setProperty('--theme-transition', 'none');
-            }
-            html.setAttribute('data-theme', theme);
-            if (theme === 'dark') {
-                html.classList.add('dark');
-                body.classList.add('dark');
-            } else {
-                html.classList.remove('dark');
-                body.classList.remove('dark');
-            }
-            updateThemeIcon(theme);
-            if (!animate) {
-                // Re-enable transitions after a tick
-                requestAnimationFrame(() => {
-                    html.style.removeProperty('--theme-transition');
-                });
-            }
-        };
-
-        applyTheme(savedTheme, false);
-
-        document.addEventListener('click', (e) => {
-            const toggle = e.target.closest('#themeToggle, .theme-toggle-btn');
-            if (!toggle) return;
-            e.preventDefault();
-            const newTheme = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-
-            // Ripple animation on knob
-            toggle.classList.add('theme-switching');
-            setTimeout(() => toggle.classList.remove('theme-switching'), 400);
-
-            applyTheme(newTheme, true);
-            localStorage.setItem('theme', newTheme);
-            document.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme: newTheme } }));
-        });
-    }
-
-    function updateThemeIcon(theme) {
-        const toggles = document.querySelectorAll('#themeToggle, .theme-toggle-btn');
-        toggles.forEach(toggle => {
-            let icon = toggle.querySelector('i');
-            if (!icon) {
-                icon = document.createElement('i');
-                toggle.appendChild(icon);
-            }
-            if (theme === 'dark') {
-                icon.className = 'fas fa-moon';
-                toggle.setAttribute('data-tooltip', 'Switch to Light');
-                toggle.setAttribute('aria-label', 'Switch to Light Mode');
-                toggle.setAttribute('aria-checked', 'true');
-            } else {
-                icon.className = 'fas fa-sun';
-                toggle.setAttribute('data-tooltip', 'Switch to Dark');
-                toggle.setAttribute('aria-label', 'Switch to Dark Mode');
-                toggle.setAttribute('aria-checked', 'false');
-            }
-        });
-    }
-
-    function createFloatingThemeToggle() {
-        // Only create if not already present
-        if (document.getElementById('themeToggle') || document.querySelector('.theme-toggle-btn')) return;
-
-        const btn = document.createElement('button');
-        btn.className = 'theme-toggle-btn floating-toggle';
-        btn.id = 'themeToggle';
-        btn.setAttribute('aria-label', 'Toggle Theme');
-        btn.innerHTML = '<i class="fas fa-sun"></i>';
-        document.body.appendChild(btn);
-    }
-
-    // ===== SCROLL EFFECTS =====
-    function initScrollEffects() {
-        // Back to top button
-        const backToTop = createBackToTopButton();
-        document.body.appendChild(backToTop);
-
-        let scrollUpdatePending = false;
-        window.addEventListener('scroll', () => {
-            if (scrollUpdatePending) return;
-            scrollUpdatePending = true;
+    // Apply theme immediately (without transition on first load)
+    const applyTheme = (theme, animate) => {
+        if (!animate) {
+            html.style.setProperty('--theme-transition', 'none');
+        }
+        html.setAttribute('data-theme', theme);
+        if (theme === 'dark') {
+            html.classList.add('dark');
+            body.classList.add('dark');
+        } else {
+            html.classList.remove('dark');
+            body.classList.remove('dark');
+        }
+        updateThemeIcon(theme);
+        if (!animate) {
+            // Re-enable transitions after a tick
             requestAnimationFrame(() => {
-                scrollUpdatePending = false;
-                if (window.scrollY > 300) {
-                    backToTop.style.opacity = '1';
-                    backToTop.style.pointerEvents = 'auto';
-                } else {
-                    backToTop.style.opacity = '0';
-                    backToTop.style.pointerEvents = 'none';
-                }
+                html.style.removeProperty('--theme-transition');
             });
-        }, { passive: true });
-    }
+        }
+    };
 
-    function createBackToTopButton() {
-        const button = document.createElement('button');
-        button.innerHTML = '<i class="fas fa-arrow-up"></i>';
-        button.className = 'back-to-top-btn';
-        button.style.cssText = `
+        if (document.querySelector('.glass-sidebar')) {
+            createFloatingThemeToggle();
+        }
+
+    applyTheme(savedTheme, false);
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'theme') {
+                applyTheme(e.newValue || 'light', true);
+            }
+        });
+
+    document.addEventListener('click', (e) => {
+        const toggle = e.target.closest('#themeToggle, .theme-toggle-btn');
+        if (!toggle) return;
+        e.preventDefault();
+        const newTheme = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+
+        // Ripple animation on knob
+        toggle.classList.add('theme-switching');
+        setTimeout(() => toggle.classList.remove('theme-switching'), 400);
+
+        applyTheme(newTheme, true);
+        localStorage.setItem('theme', newTheme);
+        document.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme: newTheme } }));
+    });
+}
+
+function updateThemeIcon(theme) {
+    const toggles = document.querySelectorAll('#themeToggle, .theme-toggle-btn');
+    toggles.forEach(toggle => {
+        let icon = toggle.querySelector('i');
+        if (!icon) {
+            icon = document.createElement('i');
+            toggle.appendChild(icon);
+        }
+        if (theme === 'dark') {
+            icon.className = 'fas fa-moon';
+            toggle.setAttribute('data-tooltip', 'Switch to Light');
+            toggle.setAttribute('aria-label', 'Switch to Light Mode');
+            toggle.setAttribute('aria-checked', 'true');
+        } else {
+            icon.className = 'fas fa-sun';
+            toggle.setAttribute('data-tooltip', 'Switch to Dark');
+            toggle.setAttribute('aria-label', 'Switch to Dark Mode');
+            toggle.setAttribute('aria-checked', 'false');
+        }
+    });
+}
+
+function createFloatingThemeToggle() {
+    // Only create if not already present
+    if (document.getElementById('themeToggle') || document.querySelector('.theme-toggle-btn')) return;
+
+    const btn = document.createElement('button');
+    btn.className = 'theme-toggle-btn floating-toggle';
+    btn.id = 'themeToggle';
+    btn.setAttribute('aria-label', 'Toggle Theme');
+    btn.innerHTML = '<i class="fas fa-sun"></i>';
+    document.body.appendChild(btn);
+}
+
+// ===== SCROLL EFFECTS =====
+function initScrollEffects() {
+    // Back to top button
+    const backToTop = createBackToTopButton();
+    document.body.appendChild(backToTop);
+
+    let scrollUpdatePending = false;
+    window.addEventListener('scroll', () => {
+        if (scrollUpdatePending) return;
+        scrollUpdatePending = true;
+        requestAnimationFrame(() => {
+            scrollUpdatePending = false;
+            if (window.scrollY > 300) {
+                backToTop.style.opacity = '1';
+                backToTop.style.pointerEvents = 'auto';
+            } else {
+                backToTop.style.opacity = '0';
+                backToTop.style.pointerEvents = 'none';
+            }
+        });
+    }, { passive: true });
+}
+
+function createBackToTopButton() {
+    const button = document.createElement('button');
+    button.innerHTML = '<i class="fas fa-arrow-up"></i>';
+    button.className = 'back-to-top-btn';
+    button.style.cssText = `
         position: fixed;
         bottom: 30px;
         right: 30px;
@@ -428,317 +438,317 @@ function initNavigation() {
         box-shadow: 0 4px 15px rgba(0, 200, 255, 0.4);
     `;
 
-        button.addEventListener('click', () => {
-            window.scrollTo({
-                top: 0,
-                behavior: 'auto'
-            });
+    button.addEventListener('click', () => {
+        window.scrollTo({
+            top: 0,
+            behavior: 'auto'
         });
+    });
 
-        button.addEventListener('mouseenter', () => {
-            button.style.transform = 'translateY(-5px)';
-            button.style.boxShadow = '0 8px 25px rgba(0, 200, 255, 0.6)';
-        });
+    button.addEventListener('mouseenter', () => {
+        button.style.transform = 'translateY(-5px)';
+        button.style.boxShadow = '0 8px 25px rgba(0, 200, 255, 0.6)';
+    });
 
-        button.addEventListener('mouseleave', () => {
-            button.style.transform = 'translateY(0)';
-            button.style.boxShadow = '0 4px 15px rgba(0, 200, 255, 0.4)';
-        });
+    button.addEventListener('mouseleave', () => {
+        button.style.transform = 'translateY(0)';
+        button.style.boxShadow = '0 4px 15px rgba(0, 200, 255, 0.4)';
+    });
 
-        return button;
-    }
+    return button;
+}
 
-    // ===== ANIMATIONS =====
-    function initAnimations() {
-        // High-performance hardware-accelerated scroll animations
-        const elements = document.querySelectorAll('.animate-on-scroll, [data-reveal]');
-        if (!elements.length) return;
+// ===== ANIMATIONS =====
+function initAnimations() {
+    // High-performance hardware-accelerated scroll animations
+    const elements = document.querySelectorAll('.animate-on-scroll, [data-reveal]');
+    if (!elements.length) return;
 
-        const observerOptions = {
-            threshold: 0.08,
-            rootMargin: '0px 0px -40px 0px'
-        };
+    const observerOptions = {
+        threshold: 0.08,
+        rootMargin: '0px 0px -40px 0px'
+    };
 
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('revealed');
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, observerOptions);
-
-        elements.forEach(el => {
-            // Immediate reveal if already inside viewport on initial page load
-            const rect = el.getBoundingClientRect();
-            if (rect.top < window.innerHeight && rect.bottom > 0) {
-                el.classList.add('revealed');
-            } else {
-                observer.observe(el);
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('revealed');
+                observer.unobserve(entry.target);
             }
         });
-    }
+    }, observerOptions);
 
-    // ===== FORM VALIDATION =====
-    function initFormValidation() {
-        const forms = $$('form');
-
-        forms.forEach(form => {
-            form.addEventListener('submit', handleFormSubmit);
-
-            // Real-time validation
-            const inputs = form.querySelectorAll('input, textarea, select');
-            inputs.forEach(input => {
-                input.addEventListener('blur', () => validateField(input));
-                input.addEventListener('input', () => {
-                    if (input.classList.contains('error')) {
-                        validateField(input);
-                    }
-                });
-            });
-        });
-
-        // Initialize role selection for registration form
-        initRoleSelection();
-    }
-
-    // ===== ROLE SELECTION =====
-    function initRoleSelection() {
-        const roleCards = $$('.role-card');
-        const userTypeInput = $('#userType');
-        const studentFields = $('#studentFields');
-        const teacherFields = $('#teacherFields');
-        const parentFields = $('#parentFields');
-
-        if (!roleCards.length || !userTypeInput || $('#registerForm')) return;
-
-        roleCards.forEach(card => {
-            card.addEventListener('click', function () {
-                const role = this.getAttribute('data-role');
-
-                // Remove active class from all cards
-                roleCards.forEach(c => c.classList.remove('active'));
-
-                // Add active class to selected card
-                this.classList.add('active');
-
-                // Set hidden input value
-                userTypeInput.value = role;
-
-                // Show/hide role-specific fields
-                studentFields.style.display = role === 'student' ? 'block' : 'none';
-                teacherFields.style.display = role === 'teacher' ? 'block' : 'none';
-                parentFields.style.display = role === 'parent' ? 'block' : 'none';
-
-                // Update progress bar
-                updateProgressBar(1);
-            });
-        });
-
-        // Password strength checker
-        const passwordInput = $('#password');
-        const passwordStrength = $('#passwordStrength');
-        if (passwordInput && passwordStrength) {
-            passwordInput.addEventListener('input', checkPasswordStrength);
-        }
-    }
-
-    // ===== PASSWORD STRENGTH =====
-    function checkPasswordStrength() {
-        const password = $('#password').value;
-        const strengthDiv = $('#passwordStrength');
-
-        let strength = 0;
-        const requirements = {
-            length: password.length >= 5,
-            upper: /[A-Z]/.test(password),
-            lower: /[a-z]/.test(password),
-            number: /[0-9]/.test(password),
-            special: /[^A-Za-z0-9]/.test(password)
-        };
-
-        // Update requirement indicators
-        updateRequirement('lengthReq', requirements.length);
-        updateRequirement('upperReq', requirements.upper);
-        updateRequirement('lowerReq', requirements.lower);
-        updateRequirement('numberReq', requirements.number);
-
-        // Calculate strength
-        Object.values(requirements).forEach(met => {
-            if (met) strength++;
-        });
-
-        // Update strength display
-        let strengthText = '';
-        let strengthClass = '';
-
-        if (strength <= 2) {
-            strengthText = 'Weak';
-            strengthClass = 'weak';
-        } else if (strength <= 3) {
-            strengthText = 'Medium';
-            strengthClass = 'medium';
-        } else if (strength <= 4) {
-            strengthText = 'Strong';
-            strengthClass = 'strong';
+    elements.forEach(el => {
+        // Immediate reveal if already inside viewport on initial page load
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+            el.classList.add('revealed');
         } else {
-            strengthText = 'Very Strong';
-            strengthClass = 'very-strong';
+            observer.observe(el);
         }
+    });
+}
 
-        strengthDiv.textContent = strengthText;
-        strengthDiv.className = `password-strength ${strengthClass}`;
-    }
+// ===== FORM VALIDATION =====
+function initFormValidation() {
+    const forms = $$('form');
 
-    function updateRequirement(reqId, met) {
-        const req = $(`#${reqId}`);
-        if (req) {
-            const icon = req.querySelector('i');
-            if (met) {
-                icon.className = 'fas fa-check-circle';
-                req.style.color = '#00b894';
-            } else {
-                icon.className = 'fas fa-circle';
-                req.style.color = '#6c757d';
-            }
-        }
-    }
+    forms.forEach(form => {
+        form.addEventListener('submit', handleFormSubmit);
 
-    // ===== PROGRESS BAR =====
-    function updateProgressBar(step) {
-        const progressBar = $('#progressBar');
-        const stepIndicators = $$('.step');
-
-        if (progressBar && stepIndicators.length) {
-            const percentage = (step / 3) * 100;
-            progressBar.style.width = `${percentage}%`;
-
-            stepIndicators.forEach((indicator, index) => {
-                if (index < step) {
-                    indicator.classList.add('active');
-                } else {
-                    indicator.classList.remove('active');
+        // Real-time validation
+        const inputs = form.querySelectorAll('input, textarea, select');
+        inputs.forEach(input => {
+            input.addEventListener('blur', () => validateField(input));
+            input.addEventListener('input', () => {
+                if (input.classList.contains('error')) {
+                    validateField(input);
                 }
             });
-        }
+        });
+    });
+
+    // Initialize role selection for registration form
+    initRoleSelection();
+}
+
+// ===== ROLE SELECTION =====
+function initRoleSelection() {
+    const roleCards = $$('.role-card');
+    const userTypeInput = $('#userType');
+    const studentFields = $('#studentFields');
+    const teacherFields = $('#teacherFields');
+    const parentFields = $('#parentFields');
+
+    if (!roleCards.length || !userTypeInput || $('#registerForm')) return;
+
+    roleCards.forEach(card => {
+        card.addEventListener('click', function () {
+            const role = this.getAttribute('data-role');
+
+            // Remove active class from all cards
+            roleCards.forEach(c => c.classList.remove('active'));
+
+            // Add active class to selected card
+            this.classList.add('active');
+
+            // Set hidden input value
+            userTypeInput.value = role;
+
+            // Show/hide role-specific fields
+            studentFields.style.display = role === 'student' ? 'block' : 'none';
+            teacherFields.style.display = role === 'teacher' ? 'block' : 'none';
+            parentFields.style.display = role === 'parent' ? 'block' : 'none';
+
+            // Update progress bar
+            updateProgressBar(1);
+        });
+    });
+
+    // Password strength checker
+    const passwordInput = $('#password');
+    const passwordStrength = $('#passwordStrength');
+    if (passwordInput && passwordStrength) {
+        passwordInput.addEventListener('input', checkPasswordStrength);
+    }
+}
+
+// ===== PASSWORD STRENGTH =====
+function checkPasswordStrength() {
+    const password = $('#password').value;
+    const strengthDiv = $('#passwordStrength');
+
+    let strength = 0;
+    const requirements = {
+        length: password.length >= 5,
+        upper: /[A-Z]/.test(password),
+        lower: /[a-z]/.test(password),
+        number: /[0-9]/.test(password),
+        special: /[^A-Za-z0-9]/.test(password)
+    };
+
+    // Update requirement indicators
+    updateRequirement('lengthReq', requirements.length);
+    updateRequirement('upperReq', requirements.upper);
+    updateRequirement('lowerReq', requirements.lower);
+    updateRequirement('numberReq', requirements.number);
+
+    // Calculate strength
+    Object.values(requirements).forEach(met => {
+        if (met) strength++;
+    });
+
+    // Update strength display
+    let strengthText = '';
+    let strengthClass = '';
+
+    if (strength <= 2) {
+        strengthText = 'Weak';
+        strengthClass = 'weak';
+    } else if (strength <= 3) {
+        strengthText = 'Medium';
+        strengthClass = 'medium';
+    } else if (strength <= 4) {
+        strengthText = 'Strong';
+        strengthClass = 'strong';
+    } else {
+        strengthText = 'Very Strong';
+        strengthClass = 'very-strong';
     }
 
-    function handleFormSubmit(e) {
-        const form = e.target;
+    strengthDiv.textContent = strengthText;
+    strengthDiv.className = `password-strength ${strengthClass}`;
+}
 
-        // Check if this is the registration or login form - let them submit natively and instantly
-        if (form.id === 'registerForm' || form.id === 'loginForm') {
-            // Don't prevent default, let the form submit natively for maximum speed
-            return;
+function updateRequirement(reqId, met) {
+    const req = $(`#${reqId}`);
+    if (req) {
+        const icon = req.querySelector('i');
+        if (met) {
+            icon.className = 'fas fa-check-circle';
+            req.style.color = '#00b894';
+        } else {
+            icon.className = 'fas fa-circle';
+            req.style.color = '#6c757d';
         }
+    }
+}
 
-        // For other forms, use the existing validation logic
-        e.preventDefault();
-        const formData = new FormData(form);
+// ===== PROGRESS BAR =====
+function updateProgressBar(step) {
+    const progressBar = $('#progressBar');
+    const stepIndicators = $$('.step');
 
-        // Validate all fields
-        const inputs = form.querySelectorAll('input, textarea, select');
-        let isValid = true;
+    if (progressBar && stepIndicators.length) {
+        const percentage = (step / 3) * 100;
+        progressBar.style.width = `${percentage}%`;
 
-        inputs.forEach(input => {
-            if (!validateField(input)) {
-                isValid = false;
+        stepIndicators.forEach((indicator, index) => {
+            if (index < step) {
+                indicator.classList.add('active');
+            } else {
+                indicator.classList.remove('active');
             }
         });
+    }
+}
 
-        if (isValid) {
-            // Show loading state
-            const submitBtn = form.querySelector('button[type="submit"]');
-            if (submitBtn) {
-                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Processing...';
-                // We do not disable the button here because form.submit() might fail if button is disabled in some browsers,
-                // but usually it's fine. We'll just let the browser immediately submit and refresh.
-                submitBtn.style.pointerEvents = 'none';
-            }
+function handleFormSubmit(e) {
+    const form = e.target;
 
-            // Actually submit the data to the backend!
-            form.submit();
+    // Check if this is the registration or login form - let them submit natively and instantly
+    if (form.id === 'registerForm' || form.id === 'loginForm') {
+        // Don't prevent default, let the form submit natively for maximum speed
+        return;
+    }
+
+    // For other forms, use the existing validation logic
+    e.preventDefault();
+    const formData = new FormData(form);
+
+    // Validate all fields
+    const inputs = form.querySelectorAll('input, textarea, select');
+    let isValid = true;
+
+    inputs.forEach(input => {
+        if (!validateField(input)) {
+            isValid = false;
+        }
+    });
+
+    if (isValid) {
+        // Show loading state
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn) {
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Processing...';
+            // We do not disable the button here because form.submit() might fail if button is disabled in some browsers,
+            // but usually it's fine. We'll just let the browser immediately submit and refresh.
+            submitBtn.style.pointerEvents = 'none';
+        }
+
+        // Actually submit the data to the backend!
+        form.submit();
+    }
+}
+
+function validateField(field) {
+    const value = field.value.trim();
+    const fieldName = field.name || field.id;
+    let isValid = true;
+    let errorMessage = '';
+
+    // Remove previous error states
+    field.classList.remove('error', 'success');
+    const existingError = field.parentNode.querySelector('.error-message');
+    if (existingError) existingError.remove();
+
+    // Validation rules
+    if (field.hasAttribute('required') && !value) {
+        isValid = false;
+        errorMessage = 'This field is required';
+    } else if (field.type === 'email' && value && !isValidEmail(value)) {
+        isValid = false;
+        errorMessage = 'Please enter a valid email address';
+    } else if (field.type === 'password' && value && value.length < 5) {
+        isValid = false;
+        errorMessage = 'Password must be at least 8 characters';
+    } else if (field.name === 'confirmPassword' && value) {
+        const password = document.querySelector('input[name="password"]').value;
+        if (value !== password) {
+            isValid = false;
+            errorMessage = 'Passwords do not match';
         }
     }
 
-    function validateField(field) {
-        const value = field.value.trim();
-        const fieldName = field.name || field.id;
-        let isValid = true;
-        let errorMessage = '';
-
-        // Remove previous error states
-        field.classList.remove('error', 'success');
-        const existingError = field.parentNode.querySelector('.error-message');
-        if (existingError) existingError.remove();
-
-        // Validation rules
-        if (field.hasAttribute('required') && !value) {
-            isValid = false;
-            errorMessage = 'This field is required';
-        } else if (field.type === 'email' && value && !isValidEmail(value)) {
-            isValid = false;
-            errorMessage = 'Please enter a valid email address';
-        } else if (field.type === 'password' && value && value.length < 5) {
-            isValid = false;
-            errorMessage = 'Password must be at least 8 characters';
-        } else if (field.name === 'confirmPassword' && value) {
-            const password = document.querySelector('input[name="password"]').value;
-            if (value !== password) {
-                isValid = false;
-                errorMessage = 'Passwords do not match';
-            }
-        }
-
-        // Apply validation state
-        if (!isValid) {
-            field.classList.add('error');
-            showError(field, errorMessage);
-        } else if (value) {
-            field.classList.add('success');
-        }
-
-        return isValid;
+    // Apply validation state
+    if (!isValid) {
+        field.classList.add('error');
+        showError(field, errorMessage);
+    } else if (value) {
+        field.classList.add('success');
     }
 
-    function isValidEmail(email) {
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        return emailRegex.test(email);
-    }
+    return isValid;
+}
 
-    function showError(field, message) {
-        const errorDiv = document.createElement('div');
-        errorDiv.className = 'error-message';
-        errorDiv.textContent = message;
-        errorDiv.style.cssText = `
+function isValidEmail(email) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+}
+
+function showError(field, message) {
+    const errorDiv = document.createElement('div');
+    errorDiv.className = 'error-message';
+    errorDiv.textContent = message;
+    errorDiv.style.cssText = `
         color: #d63031;
         font-size: 0.875rem;
         margin-top: 0.5rem;
         display: block;
     `;
-        field.parentNode.appendChild(errorDiv);
-    }
+    field.parentNode.appendChild(errorDiv);
+}
 
-    // ===== GALLERY =====
-    function initGallery() {
-        const galleryItems = $$('.gallery-item');
-        const modal = createGalleryModal();
-        document.body.appendChild(modal);
+// ===== GALLERY =====
+function initGallery() {
+    const galleryItems = $$('.gallery-item');
+    const modal = createGalleryModal();
+    document.body.appendChild(modal);
 
-        galleryItems.forEach(item => {
-            item.addEventListener('click', () => {
-                const img = item.querySelector('img');
-                const title = item.querySelector('.gallery-title').textContent;
-                const description = item.querySelector('.gallery-description').textContent;
-                openGalleryModal(img.src, title, description);
-            });
+    galleryItems.forEach(item => {
+        item.addEventListener('click', () => {
+            const img = item.querySelector('img');
+            const title = item.querySelector('.gallery-title').textContent;
+            const description = item.querySelector('.gallery-description').textContent;
+            openGalleryModal(img.src, title, description);
         });
-    }
+    });
+}
 
-    function createGalleryModal() {
-        const modal = document.createElement('div');
-        modal.className = 'gallery-modal';
-        modal.style.cssText = `
+function createGalleryModal() {
+    const modal = document.createElement('div');
+    modal.className = 'gallery-modal';
+    modal.style.cssText = `
         position: fixed;
         top: 0;
         left: 0;
@@ -753,7 +763,7 @@ function initNavigation() {
         transition: opacity 0.3s ease;
     `;
 
-        modal.innerHTML = `
+    modal.innerHTML = `
         <div class="modal-content" style="
             max-width: 90%;
             max-height: 90%;
@@ -795,49 +805,49 @@ function initNavigation() {
         </div>
     `;
 
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal || e.target.classList.contains('modal-close')) {
-                closeGalleryModal();
-            }
-        });
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal || e.target.classList.contains('modal-close')) {
+            closeGalleryModal();
+        }
+    });
 
-        return modal;
-    }
+    return modal;
+}
 
-    function openGalleryModal(src, title, description) {
-        const modal = $('.gallery-modal');
-        const modalImage = modal.querySelector('.modal-image');
-        const modalTitle = modal.querySelector('.modal-title');
-        const modalDescription = modal.querySelector('.modal-description');
-        const modalContent = modal.querySelector('.modal-content');
+function openGalleryModal(src, title, description) {
+    const modal = $('.gallery-modal');
+    const modalImage = modal.querySelector('.modal-image');
+    const modalTitle = modal.querySelector('.modal-title');
+    const modalDescription = modal.querySelector('.modal-description');
+    const modalContent = modal.querySelector('.modal-content');
 
-        modalImage.src = src;
-        modalTitle.textContent = title;
-        modalDescription.textContent = description;
+    modalImage.src = src;
+    modalTitle.textContent = title;
+    modalDescription.textContent = description;
 
-        modal.style.display = 'flex';
-        setTimeout(() => {
-            modal.style.opacity = '1';
-            modalContent.style.transform = 'scale(1)';
-        }, 10);
-    }
+    modal.style.display = 'flex';
+    setTimeout(() => {
+        modal.style.opacity = '1';
+        modalContent.style.transform = 'scale(1)';
+    }, 10);
+}
 
-    function closeGalleryModal() {
-        const modal = $('.gallery-modal');
-        const modalContent = modal.querySelector('.modal-content');
+function closeGalleryModal() {
+    const modal = $('.gallery-modal');
+    const modalContent = modal.querySelector('.modal-content');
 
-        modal.style.opacity = '0';
-        modalContent.style.transform = 'scale(0.8)';
-        setTimeout(() => {
-            modal.style.display = 'none';
-        }, 300);
-    }
+    modal.style.opacity = '0';
+    modalContent.style.transform = 'scale(0.8)';
+    setTimeout(() => {
+        modal.style.display = 'none';
+    }, 300);
+}
 
-    // ===== PARTICLES =====
-    function initParticles() {
-        const canvas = document.createElement('canvas');
-        canvas.id = 'particles-canvas';
-        canvas.style.cssText = `
+// ===== PARTICLES =====
+function initParticles() {
+    const canvas = document.createElement('canvas');
+    canvas.id = 'particles-canvas';
+    canvas.style.cssText = `
         position: fixed;
         top: 0;
         left: 0;
@@ -846,273 +856,273 @@ function initNavigation() {
         pointer-events: none;
         z-index: -1;
     `;
-        document.body.appendChild(canvas);
+    document.body.appendChild(canvas);
 
-        const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particles = [];
+    const particleCount = 50;
+
+    class Particle {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.vx = (Math.random() - 0.5) * 0.5;
+            this.vy = (Math.random() - 0.5) * 0.5;
+            this.radius = Math.random() * 2 + 1;
+            this.opacity = Math.random() * 0.5 + 0.2;
+        }
+
+        update() {
+            this.x += this.vx;
+            this.y += this.vy;
+
+            if (this.x < 0 || this.x > canvas.width) this.vx = -this.vx;
+            if (this.y < 0 || this.y > canvas.height) this.vy = -this.vy;
+        }
+
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(108, 92, 231, ${this.opacity})`;
+            ctx.fill();
+        }
+    }
+
+    // Create particles
+    for (let i = 0; i < particleCount; i++) {
+        particles.push(new Particle());
+    }
+
+    // Animation loop
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        particles.forEach(particle => {
+            particle.update();
+            particle.draw();
+        });
+
+        // Draw connections
+        particles.forEach((p1, i) => {
+            particles.slice(i + 1).forEach(p2 => {
+                const distance = Math.sqrt((p1.x - p2.x) ** 2 + (p1.y - p2.y) ** 2);
+                if (distance < 100) {
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.strokeStyle = `rgba(108, 92, 231, ${0.2 * (1 - distance / 100)})`;
+                    ctx.stroke();
+                }
+            });
+        });
+
+        requestAnimationFrame(animate);
+    }
+
+    animate();
+
+    // Handle resize
+    window.addEventListener('resize', () => {
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
+    });
+}
 
-        const particles = [];
-        const particleCount = 50;
+// ===== TYPING EFFECT =====
+function initTypingEffect() {
+    const elements = $$('[data-typing]');
+    if (!elements.length) return;
 
-        class Particle {
-            constructor() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.vx = (Math.random() - 0.5) * 0.5;
-                this.vy = (Math.random() - 0.5) * 0.5;
-                this.radius = Math.random() * 2 + 1;
-                this.opacity = Math.random() * 0.5 + 0.2;
-            }
+    elements.forEach(element => {
+        if (element.dataset.typed) return;
+        const fullText = element.textContent.trim();
+        if (!fullText) return;
 
-            update() {
-                this.x += this.vx;
-                this.y += this.vy;
-
-                if (this.x < 0 || this.x > canvas.width) this.vx = -this.vx;
-                if (this.y < 0 || this.y > canvas.height) this.vy = -this.vy;
-            }
-
-            draw() {
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(108, 92, 231, ${this.opacity})`;
-                ctx.fill();
-            }
-        }
-
-        // Create particles
-        for (let i = 0; i < particleCount; i++) {
-            particles.push(new Particle());
-        }
-
-        // Animation loop
-        function animate() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            particles.forEach(particle => {
-                particle.update();
-                particle.draw();
-            });
-
-            // Draw connections
-            particles.forEach((p1, i) => {
-                particles.slice(i + 1).forEach(p2 => {
-                    const distance = Math.sqrt((p1.x - p2.x) ** 2 + (p1.y - p2.y) ** 2);
-                    if (distance < 100) {
-                        ctx.beginPath();
-                        ctx.moveTo(p1.x, p1.y);
-                        ctx.lineTo(p2.x, p2.y);
-                        ctx.strokeStyle = `rgba(108, 92, 231, ${0.2 * (1 - distance / 100)})`;
-                        ctx.stroke();
-                    }
-                });
-            });
-
-            requestAnimationFrame(animate);
-        }
-
-        animate();
-
-        // Handle resize
-        window.addEventListener('resize', () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        });
-    }
-
-    // ===== TYPING EFFECT =====
-    function initTypingEffect() {
-        const elements = $$('[data-typing]');
-        if (!elements.length) return;
-
-        elements.forEach(element => {
-            if (element.dataset.typed) return;
-            const fullText = element.textContent.trim();
-            if (!fullText) return;
-
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting && !element.dataset.typed) {
-                        element.dataset.typed = 'true';
-                        element.textContent = '';
-                        let index = 0;
-                        function type() {
-                            if (index < fullText.length) {
-                                element.textContent += fullText.charAt(index);
-                                index++;
-                                setTimeout(() => requestAnimationFrame(type), 40);
-                            }
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !element.dataset.typed) {
+                    element.dataset.typed = 'true';
+                    element.textContent = '';
+                    let index = 0;
+                    function type() {
+                        if (index < fullText.length) {
+                            element.textContent += fullText.charAt(index);
+                            index++;
+                            setTimeout(() => requestAnimationFrame(type), 40);
                         }
-                        type();
-                        observer.unobserve(entry.target);
                     }
-                });
-            }, { threshold: 0.2 });
-
-            observer.observe(element);
-        });
-    }
-
-    // ===== COUNTERS =====
-    function initCounters() {
-        const counters = $$('[data-counter]');
-
-        counters.forEach(counter => {
-            const target = parseInt(counter.getAttribute('data-counter'));
-            const duration = 2000;
-            const increment = target / (duration / 16);
-            let current = 0;
-
-            const updateCounter = () => {
-                current += increment;
-                if (current < target) {
-                    counter.textContent = Math.floor(current);
-                    requestAnimationFrame(updateCounter);
-                } else {
-                    counter.textContent = target;
+                    type();
+                    observer.unobserve(entry.target);
                 }
-            };
-
-            // Start counting when element is in view
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        updateCounter();
-                        observer.unobserve(entry.target);
-                    }
-                });
             });
+        }, { threshold: 0.2 });
 
-            observer.observe(counter);
-        });
-    }
+        observer.observe(element);
+    });
+}
 
-    // ===== SCROLL REVEAL =====
-    function initScrollReveal() {
-        const reveals = $$('[data-reveal]');
-        if (!reveals.length) return;
+// ===== COUNTERS =====
+function initCounters() {
+    const counters = $$('[data-counter]');
 
-        reveals.forEach(element => {
-            const delay = element.getAttribute('data-delay');
-            if (delay) {
-                element.style.transitionDelay = delay;
-            }
-            const distance = element.getAttribute('data-distance');
-            if (distance) {
-                const direction = element.getAttribute('data-reveal') || 'bottom';
-                if (direction === 'bottom') {
-                    element.style.transform = `translate3d(0, ${distance}, 0)`;
-                }
-            }
-        });
-    }
+    counters.forEach(counter => {
+        const target = parseInt(counter.getAttribute('data-counter'));
+        const duration = 2000;
+        const increment = target / (duration / 16);
+        let current = 0;
 
-    // ===== UTILITY FUNCTIONS =====
-    // ===== PAGE TRANSITIONS (SPA SIMULATION) =====
-    function initPageTransitions() {
-        const wrapper = $('.page-transition-wrapper');
-        if (!wrapper) return;
-
-        // Handle back/forward buttons
-        window.addEventListener('popstate', (e) => {
-            loadPage(window.location.pathname, false);
-        });
-
-        // Intercept internal links
-        document.addEventListener('click', (e) => {
-            const link = e.target.closest('a');
-            if (!link) return;
-
-            const href = link.getAttribute('href');
-            if (!href) return;
-
-            // Only handle internal links that aren't anchors or external
-            if (href.startsWith('/') && !href.startsWith('//') && !link.hasAttribute('data-no-transition')) {
-                e.preventDefault();
-                loadPage(href);
-            }
-        });
-    }
-
-    async function loadPage(url, push = true) {
-        const wrapper = $('.page-transition-wrapper');
-        if (!wrapper) return;
-
-        // Start fade out
-        wrapper.classList.add('fade-out');
-
-        // Wait for animation
-        await new Promise(resolve => setTimeout(resolve, 400));
-
-        try {
-            const response = await fetch(url);
-            const html = await response.text();
-
-            // Parse new HTML
-            const parser = new DOMParser();
-            const newDoc = parser.parseFromString(html, 'text/html');
-            const newContent = newDoc.querySelector('.page-transition-wrapper');
-            const newTitle = newDoc.title;
-
-            if (newContent) {
-                // Update content and title
-                wrapper.innerHTML = newContent.innerHTML;
-                document.title = newTitle;
-
-                if (push) {
-                    window.history.pushState({}, '', url);
-                }
-
-                // Scroll to top
-                window.scrollTo(0, 0);
-
-                // Re-initialize app logic for new content
-                reInitializeContent();
-
-                // Fade in
-                wrapper.classList.remove('fade-out');
-                wrapper.classList.add('fade-in');
-                setTimeout(() => wrapper.classList.remove('fade-in'), 600);
-
-                // Update active state in navbar
-                updateActiveLink(url);
+        const updateCounter = () => {
+            current += increment;
+            if (current < target) {
+                counter.textContent = Math.floor(current);
+                requestAnimationFrame(updateCounter);
             } else {
-                // Fallback for pages without wrapper
-                window.location.href = url;
+                counter.textContent = target;
             }
-        } catch (err) {
-            console.error('Failed to load page:', err);
+        };
+
+        // Start counting when element is in view
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    updateCounter();
+                    observer.unobserve(entry.target);
+                }
+            });
+        });
+
+        observer.observe(counter);
+    });
+}
+
+// ===== SCROLL REVEAL =====
+function initScrollReveal() {
+    const reveals = $$('[data-reveal]');
+    if (!reveals.length) return;
+
+    reveals.forEach(element => {
+        const delay = element.getAttribute('data-delay');
+        if (delay) {
+            element.style.transitionDelay = delay;
+        }
+        const distance = element.getAttribute('data-distance');
+        if (distance) {
+            const direction = element.getAttribute('data-reveal') || 'bottom';
+            if (direction === 'bottom') {
+                element.style.transform = `translate3d(0, ${distance}, 0)`;
+            }
+        }
+    });
+}
+
+// ===== UTILITY FUNCTIONS =====
+// ===== PAGE TRANSITIONS (SPA SIMULATION) =====
+function initPageTransitions() {
+    const wrapper = $('.page-transition-wrapper');
+    if (!wrapper) return;
+
+    // Handle back/forward buttons
+    window.addEventListener('popstate', (e) => {
+        loadPage(window.location.pathname, false);
+    });
+
+    // Intercept internal links
+    document.addEventListener('click', (e) => {
+        const link = e.target.closest('a');
+        if (!link) return;
+
+        const href = link.getAttribute('href');
+        if (!href) return;
+
+        // Only handle internal links that aren't anchors or external
+        if (href.startsWith('/') && !href.startsWith('//') && !link.hasAttribute('data-no-transition')) {
+            e.preventDefault();
+            loadPage(href);
+        }
+    });
+}
+
+async function loadPage(url, push = true) {
+    const wrapper = $('.page-transition-wrapper');
+    if (!wrapper) return;
+
+    // Start fade out
+    wrapper.classList.add('fade-out');
+
+    // Wait for animation
+    await new Promise(resolve => setTimeout(resolve, 400));
+
+    try {
+        const response = await fetch(url);
+        const html = await response.text();
+
+        // Parse new HTML
+        const parser = new DOMParser();
+        const newDoc = parser.parseFromString(html, 'text/html');
+        const newContent = newDoc.querySelector('.page-transition-wrapper');
+        const newTitle = newDoc.title;
+
+        if (newContent) {
+            // Update content and title
+            wrapper.innerHTML = newContent.innerHTML;
+            document.title = newTitle;
+
+            if (push) {
+                window.history.pushState({}, '', url);
+            }
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+
+            // Re-initialize app logic for new content
+            reInitializeContent();
+
+            // Fade in
+            wrapper.classList.remove('fade-out');
+            wrapper.classList.add('fade-in');
+            setTimeout(() => wrapper.classList.remove('fade-in'), 600);
+
+            // Update active state in navbar
+            updateActiveLink(url);
+        } else {
+            // Fallback for pages without wrapper
             window.location.href = url;
         }
+    } catch (err) {
+        console.error('Failed to load page:', err);
+        window.location.href = url;
     }
+}
 
-    function reInitializeContent() {
-        // Re-run initializations that depend on DOM content
-        initAnimations();
-        initFormValidation();
-        initGallery();
-        initTypingEffect();
-        initCounters();
-        initScrollReveal();
-        // Re-check scroll position for navbar
-        if (window.scrollY > 50) {
-            $('.navbar').classList.add('scrolled');
+function reInitializeContent() {
+    // Re-run initializations that depend on DOM content
+    initAnimations();
+    initFormValidation();
+    initGallery();
+    initTypingEffect();
+    initCounters();
+    initScrollReveal();
+    // Re-check scroll position for navbar
+    if (window.scrollY > 50) {
+        $('.navbar').classList.add('scrolled');
+    } else {
+        $('.navbar').classList.remove('scrolled');
+    }
+}
+
+function updateActiveLink(url) {
+    $$('.nav-link').forEach(link => {
+        const href = link.getAttribute('href');
+        if (href === url || (url === '/' && href === '/')) {
+            link.classList.add('active');
         } else {
-            $('.navbar').classList.remove('scrolled');
+            link.classList.remove('active');
         }
-    }
-
-    function updateActiveLink(url) {
-        $$('.nav-link').forEach(link => {
-            const href = link.getAttribute('href');
-            if (href === url || (url === '/' && href === '/')) {
-                link.classList.add('active');
-            } else {
-                link.classList.remove('active');
-            }
-        });
-    }
+    });
+}
 
 // Keep in-page navigation immediate so anchor clicks respond without a long scroll animation.
 document.addEventListener('click', (e) => {
@@ -1347,10 +1357,10 @@ function initDashboardSidebar() {
             <span></span>
         </button>
     `;
-    
+
     // Insert mobile nav at the top of the body
     document.body.insertBefore(mobileNav, document.body.firstChild);
-    
+
     const toggleBtn = mobileNav.querySelector('#sidebar-toggle');
 
     function openSidebar() {

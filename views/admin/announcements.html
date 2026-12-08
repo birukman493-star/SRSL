@@ -49,7 +49,7 @@
             <% } %>
 
             <!-- New Announcement Form -->
-            <div id="announcement-form" class="glass-panel mb-4" style="display: none; background: white !important; border-radius: 24px;">
+            <div id="announcement-form" class="glass-panel mb-4" style="display: none; background: var(--panel-bg) !important; border-radius: 24px;">
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h3 class="h5 fw-bold m-0" style="color: var(--dark-text)"><i class="fas fa-edit me-2 text-primary"></i>Create Announcement</h3>
                     <button class="btn btn-sm btn-link text-secondary text-decoration-none" onclick="toggleForm()">Close <i class="fas fa-times ms-1"></i></button>
@@ -101,7 +101,7 @@
                             else if (ann.category === 'academic') { borderCol = '#10b981'; catBg = 'rgba(16,185,129,0.08)'; catCol = '#10b981'; catIcon = 'fa-graduation-cap'; }
                             else if (ann.category === 'event') { borderCol = '#8b5cf6'; catBg = 'rgba(139,92,246,0.08)'; catCol = '#8b5cf6'; catIcon = 'fa-calendar-star'; }
                         %>
-                        <div class="glass-panel border-start border-4" style="background: white !important; border-radius: 16px; padding: 1.5rem; border-color: <%= borderCol %> !important;">
+                        <div class="glass-panel border-start border-4" style="background: var(--panel-bg) !important; border-radius: 16px; padding: 1.5rem; border-color: <%= borderCol %> !important;">
                             <div class="d-flex justify-content-between align-items-start mb-3">
                                 <div>
                                     <div class="d-flex align-items-center gap-2 mb-2">
@@ -151,7 +151,7 @@
                     <% } %>
                 <% } else { %>
                     <div class="col-12 text-center py-5">
-                        <div class="glass-panel py-5" style="background: white !important; border-radius: 24px;">
+                        <div class="glass-panel py-5" style="background: var(--panel-bg) !important; border-radius: 24px;">
                             <div class="text-secondary opacity-30 mb-4">
                                 <i class="fas fa-bullhorn fa-5x"></i>
                             </div>
